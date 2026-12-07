@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+title: DeepRank-Ab
+message: >-
+  If you use this software, please cite the publication below.
+type: software
+authors:
+  - given-names: Xiaotong
+    family-names: Xu
+    email: x.xu1@uu.nl
+    affiliation: Utrecht University
+  - given-names: Ilaria
+    family-names: Coratella
+    affiliation: Utrecht University
+    orcid: 'https://orcid.org/0009-0002-3335-0069'
+  - given-names: Victor
+    family-names: Reys
+    affiliation: Utrecht University
+  - given-names: Rodrigo V.
+    family-names: Honorato
+    affiliation: Utrecht University
+  - given-names: Alexandre M.J.J.
+    family-names: Bonvin
+    affiliation: Utrecht University
+    orcid: 'https://orcid.org/0000-0001-7369-1322'
+repository-code: 'https://github.com/haddocking/deeprank-ab'
+abstract: >-
+  DeepRank-Ab is a geometric deep learning scoring function for ranking
+  antibody-antigen docking models and predicting their DockQ scores.
+keywords:
+  - antibody-antigen interaction
+  - geometric deep learning
+  - scoring function
+  - protein language model
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: >-
+    DeepRank-Ab: a scoring function for antibody-antigen complexes based on
+    geometric deep learning
+  authors:
+    - given-names: Xiaotong
+      family-names: Xu
+    - given-names: Ilaria
+      family-names: Coratella
+    - given-names: Victor
+      family-names: Reys
+    - given-names: Alexandre M.J.J.
+      family-names: Bonvin
+  journal: Communications Biology
+  volume: 9
+  start: 1160
+  year: 2026
+  doi: 10.1038/s42003-026-10408-4

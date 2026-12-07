@@ -1163,9 +1163,12 @@ def parse_output(
     heavy_chain_id=None,
     light_chain_id=None,
     vdw_clash_results: Optional[Dict[str, bool]] = None,
+    model_ids: Optional[List[str]] = None,
 ) -> None:
     """
     Add quality flags based on ORIGINAL PDBs (before merging) and VdW clash check.
+    Models of model_ids without prediction (no antibody-antigen interface, hence
+    no graph) are added with predicted_dockq NA.
 
     Columns added to the CSV:
         quality_flag   – HL contact check ('ok' / 'low_HL_contacts' / 'not_applicable')
@@ -1173,6 +1176,13 @@ def parse_output(
     """
     df = pd.read_csv(csv_output)
     df = df.rename(columns={"mol": "pdb_id", "dockq": "predicted_dockq"})
+
+    missing = [m for m in model_ids or [] if m not in set(df["pdb_id"])]
+    for m in missing:
+        log.warning(
+            f"No antibody-antigen interface found for {m}: predicted DockQ reported as NA"
+        )
+    df = pd.concat([df, pd.DataFrame({"pdb_id": missing})], ignore_index=True)
 
     hl_flags = []
     vdw_flags = []
@@ -1194,12 +1204,14 @@ def parse_output(
             vdw_flags.append("potential_clash")
         elif bool_flag is False:
             vdw_flags.append("ok")
+        else:
+            vdw_flags.append("not_checked")
 
     df["HL_contact_flag"] = hl_flags
     df["vdw_clash_flag"] = vdw_flags
 
     df = df.sort_values(by="predicted_dockq", ascending=False)
-    df.to_csv(csv_output, index=False)
+    df.to_csv(csv_output, index=False, na_rep="NA")
 
     n_clash = (df["vdw_clash_flag"] == "potential_clash").sum()
     log.info(
@@ -1476,6 +1488,7 @@ def main():
         heavy_chain_id=HID,
         light_chain_id=LID,
         vdw_clash_results=vdw_clash_results,
+        model_ids=[p.stem for p in pdbs_for_graph],
     )
 
 
