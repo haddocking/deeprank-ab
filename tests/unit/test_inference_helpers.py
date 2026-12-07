@@ -22,6 +22,7 @@ from scripts.inference import (
     get_chain_sequence,
     hdf5_to_csv,
     parse_output,
+    remove_non_amino_acids,
     three_to_one,
 )
 
@@ -122,6 +123,26 @@ def test_get_chain_sequence_missing_chain_returns_empty():
 def test_get_chain_sequence_none_chain_id_returns_empty():
     structure = _build_structure("H", ["ALA"])
     assert get_chain_sequence(structure, None) == ""
+
+
+# ---------------------------------------------------------------------------
+# remove_non_amino_acids
+# ---------------------------------------------------------------------------
+
+def test_remove_non_amino_acids_keeps_amino_acids_and_remarks(tmp_path):
+    pdb = tmp_path / "model.pdb"
+    atom = "{:6s}{:5d}  CA  {} A{:4d}       0.000   0.000   0.000  1.00  0.00           C\n"
+    pdb.write_text(
+        "REMARK  4      MODEL     1 FROM run/model_1.pdb\n"
+        + atom.format("ATOM", 1, "ALA", 1)
+        + atom.format("HETATM", 2, "MSE", 2)  # modified amino acid: kept
+        + atom.format("HETATM", 3, "HOH", 3)
+        + atom.format("HETATM", 4, " ZN", 4)
+    )
+    remove_non_amino_acids(pdb)
+    lines = pdb.read_text().splitlines()
+    assert lines[0].startswith("REMARK  4      MODEL     1")
+    assert [l[17:20] for l in lines if l.startswith(("ATOM", "HETATM"))] == ["ALA", "MSE"]
 
 
 # ---------------------------------------------------------------------------

@@ -108,7 +108,8 @@ deeprank-ab-predict example/test.pdb
 
 Input requirements:
 
-- PDB file (single model or ensemble supported)
+- PDB file (single model or ensemble supported). Only amino acids are used: waters, ions and
+  ligands are removed from the input. Modified amino acids are kept.
 - Optional chain overrides: `--heavy_chain_id`, `--light_chain_id`, `--antigen_chain_id`
 
 If not provided, chains are auto-detected via ANARCI.
