@@ -58,6 +58,9 @@ docker run --rm \
   test.pdb
 ```
 
+With images up to v1.0.2, the first run fails with `PermissionError: ... '/cache/...'`. After
+updating the image, remove the volume that run created, once: `docker volume rm deeprank-ab-weights`.
+
 Chain-override flags work the same way, appended after the PDB file:
 
 ```bash
