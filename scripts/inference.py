@@ -25,7 +25,8 @@ import h5py
 import pandas as pd
 import requests
 import torch
-from Bio.PDB import PDBParser, PDBIO
+from Bio.PDB import PDBParser, PDBIO, Select
+from Bio.PDB.Polypeptide import is_aa
 from esm import FastaBatchedDataset, pretrained
 import numpy as np
 from tqdm import tqdm
@@ -472,6 +473,43 @@ def split_input_pdb(pdb_file: Path, out_dir: Path) -> List[Path]:
 
     log.info(f"Split PDB into {len(saved)} model(s) -> {out_dir}")
     return saved
+
+
+class _AminoAcidSelect(Select):
+    """Keep standard and modified amino acids, also those with a residue name
+    Biopython does not know, recognised by their N, CA and C backbone atoms."""
+
+    def accept_residue(self, residue):
+        return is_aa(residue, standard=False) or all(
+            atom in residue for atom in ("N", "CA", "C")
+        )
+
+
+def remove_non_amino_acids(pdb_file: Path) -> None:
+    """
+    Remove waters, ions and ligands from a model PDB, in place. They would
+    otherwise end up as 'X' in the chain sequences, change the ESM embeddings,
+    and a chain of them would be taken as an antigen chain. REMARK lines are kept.
+    """
+    structure = PDBParser(QUIET=True).get_structure("model", pdb_file)
+    select = _AminoAcidSelect()
+    removed = [r for r in structure.get_residues() if not select.accept_residue(r)]
+    if not removed:
+        return
+
+    with open(pdb_file, "r") as f:
+        remarks = [line for line in f if line.startswith("REMARK")]
+
+    io = PDBIO()
+    io.set_structure(structure)
+    with open(pdb_file, "w") as f:
+        f.writelines(remarks)
+        io.save(f, select=select)
+
+    log.warning(
+        f"Removed {len(removed)} non-amino-acid residue(s) (waters, ions, "
+        f"ligands) from {pdb_file.name}"
+    )
 
 
 def three_to_one() -> dict:
@@ -1231,6 +1269,9 @@ def main():
 
     if not pdb_models:
         raise RuntimeError(f"No models were produced from {copied}")
+
+    for pdb in pdb_models:
+        remove_non_amino_acids(pdb)
 
     # ============================================================
     # 3. Detect heavy / light / antigen chains
