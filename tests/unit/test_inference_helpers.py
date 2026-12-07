@@ -21,6 +21,7 @@ from scripts.inference import (
     flag_low_contacts,
     get_chain_sequence,
     hdf5_to_csv,
+    parse_output,
     three_to_one,
 )
 
@@ -179,6 +180,27 @@ def test_hdf5_to_csv_converts_predictions(tmp_path):
     df = pd.read_csv(out_csv)
     assert list(df["mol"]) == ["model_001", "model_002"]
     assert list(df["dockq"]) == pytest.approx([0.5, 0.8])
+
+
+# ---------------------------------------------------------------------------
+# parse_output
+# ---------------------------------------------------------------------------
+
+def test_parse_output_reports_model_without_prediction_as_na(tmp_path):
+    for name in ("model_ok", "model_apart"):
+        (tmp_path / f"{name}.pdb").touch()
+    csv_path = tmp_path / "pred.csv"
+    csv_path.write_text("mol,dockq\nmodel_ok,0.8\n")
+    parse_output(
+        str(csv_path),
+        tmp_path,
+        vdw_clash_results={"model_ok": False},
+        model_ids=["model_apart", "model_ok"],
+    )
+    assert csv_path.read_text().splitlines()[1:] == [
+        "model_ok,0.8,not_applicable,ok",
+        "model_apart,NA,not_applicable,not_checked",
+    ]
 
 
 # ---------------------------------------------------------------------------

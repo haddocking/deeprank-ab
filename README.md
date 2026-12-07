@@ -137,7 +137,9 @@ flowchart TD
 - `pdb_id`
 - `predicted_dockq`
 - `HL_contact_flag`: `ok` / `low_HL_contacts` / `not_applicable`
-- `vdw_clash_flag`: `ok` / `potential_clash`
+- `vdw_clash_flag`: `ok` / `potential_clash` / `not_checked`
+
+A model whose antibody and antigen have no contact cannot be scored: its `predicted_dockq` is `NA`.
 
 ## Citation
 
