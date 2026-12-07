@@ -50,3 +50,14 @@ and `--gpus all` to actually exercise the GPU path — CI can only build-check i
 - `publish.yml` — builds and publishes the package to PyPI on release, via OIDC trusted
   publishing (no stored token). Requires the trusted publisher to be registered on PyPI first
   (repo + workflow filename + environment name) before the first release.
+
+## Pull requests
+
+Work on a branch and open a pull request into `main`; fill in the pull-request
+template. Run the unit tests locally before pushing, and the end-to-end test
+after any change to the graph, features or network: the predicted DockQ values
+must not change, or the pull request must explain why.
+
+If AI tools played a meaningful role, say so in the pull request (the template
+has a section for it), and update `aidecl.yaml`, the project's AI declaration,
+when a new tool or kind of use is added.

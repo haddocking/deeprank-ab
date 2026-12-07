@@ -1,0 +1,31 @@
+# See https://ai-declaration.org/ for more information.
+schema_version: 1.0.0
+project:
+  name: deeprank-ab
+  repository: https://github.com/haddocking/deeprank-ab.git
+  content_type: software
+  license: Apache-2.0
+ai_usage:
+  used: true
+  summary: >-
+    The unit tests in tests/unit/ (added in v1.0.0) were generated with AI and
+    checked manually; Claude Code is used for later changes, always reviewed
+    by a human.
+  level: moderate
+  scope:
+    code_completion: false
+    code_review: false
+    code_generation: true
+    documentation: true
+    refactoring: false
+    testing: true
+  tools:
+    - name: Claude Code
+      type: agent
+      hosting: cloud_vendor
+      purpose:
+        - agent in the terminal
+        - writing tests, documentation and code changes
+declaration:
+  date: '2026-12-07'
+  declared_by: amjjbonvin
