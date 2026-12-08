@@ -12,8 +12,15 @@ jobs:
       contents: read
     strategy:
       matrix:
-        # Oldest and newest supported versions
-        python-version: ["3.10", "3.14"]
+        # Oldest and newest supported Python versions, and the oldest allowed
+        # dependency versions (the minimums in pyproject.toml)
+        include:
+          - python-version: "3.10"
+          - python-version: "3.10"
+            resolution: lowest-direct
+          - python-version: "3.14"
+    env:
+      UV_RESOLUTION: ${{ matrix.resolution || 'highest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -34,7 +41,7 @@ jobs:
         run: uv run pytest tests/unit -v --cov --cov-report=
 
       - name: Run e2e test
-        if: matrix.python-version == '3.14'
+        if: matrix.python-version == '3.14' || matrix.resolution == 'lowest-direct'
         run: uv run pytest tests/e2e -v --cov --cov-append --cov-report=
 
       - name: Generate coverage report

@@ -22,9 +22,11 @@ Publication: https://www.nature.com/articles/s42003-026-10408-4
 pip install deeprank-ab
 ```
 
-On a GPU, the torch installed from PyPI needs an NVIDIA driver for CUDA 13. With an older
-driver, torch does not see the GPU and the prediction runs on the CPU: install torch for your
-CUDA version first, e.g. `pip install torch --index-url https://download.pytorch.org/whl/cu128`.
+On a GPU: the `torch` wheel from PyPI includes its own CUDA runtime (CUDA 13 for current
+versions), which needs a recent NVIDIA driver. If your driver is older, torch does not see the GPU
+and the prediction runs on the CPU. Check the highest CUDA version your driver supports with
+`nvidia-smi` and install a matching torch build first, e.g. for CUDA 12.8:
+`pip install torch --index-url https://download.pytorch.org/whl/cu128`.
 
 
 > [!IMPORTANT]
