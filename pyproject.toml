@@ -2,7 +2,7 @@
 name = "deeprank-ab"
 version = "1.0.2"
 description = "Scoring function for antibody-antigen interactions"
-requires-python = "==3.10.*"
+requires-python = ">=3.10,<3.15"
 authors = [{ name = "Xiaotong Xu", email = "x.xu1@uu.nl" }]
 maintainers = [
   { name = "Rodrigo V Honorato", email = "rvhonorato@pm.me" },
@@ -18,6 +18,10 @@ classifiers = [
   'Topic :: Scientific/Engineering :: Chemistry',
   'Topic :: Scientific/Engineering :: Artificial Intelligence',
   'Programming Language :: Python :: 3.10',
+  'Programming Language :: Python :: 3.11',
+  'Programming Language :: Python :: 3.12',
+  'Programming Language :: Python :: 3.13',
+  'Programming Language :: Python :: 3.14',
 ]
 keywords = [
   "antibody-antigen interaction",
@@ -26,24 +30,23 @@ keywords = [
 ]
 
 dependencies = [
-  "biopython==1.85",
-  "numpy==1.25.0",
-  "pandas==2.0.2",
-  "h5py==3.7.0",
-  "requests==2.29.0",
-  "scikit-learn==1.2.2",
-  "scipy==1.10.1",
-  "networkx==2.8.4",
-  "matplotlib==3.7.1",
-  "python-louvain==0.15",
-  "markov-clustering==0.0.6.dev0",
-  "pdb2sql==0.5.3",
-  "freesasa==2.2.0.post3",
-  "fair-esm==2.0.0",
-  "tqdm==4.65.0",
-  "python-dateutil==2.8.2",
-  "torch==2.0.1",
-  "torch-geometric==2.3.0",
+  "biopython>=1.78",
+  "numpy>=1.24.0",
+  "pandas>=2.0.0",
+  "h5py>=3.7.0",
+  "requests>=2.29.0",
+  "scikit-learn>=1.2.0",
+  "scipy>=1.10.0",
+  "networkx>=2.8.0",
+  "matplotlib>=3.7.0",
+  "python-louvain>=0.15",
+  "markov-clustering>=0.0.6.dev0",
+  "pdb2sql>=0.5.3",
+  "freesasa>=2.2.0",
+  "fair-esm>=2.0.0",
+  "tqdm>=4.64.0",
+  "torch>=1.13.0",
+  "torch-geometric>=2.3.0",
 ]
 
 [project.optional-dependencies]

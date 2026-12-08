@@ -21,7 +21,11 @@ WORKDIR /app
 COPY . .
 RUN chmod +x src/tools/ANARCI/hmmscan src/tools/voronota/voronota
 
-RUN uv venv --python 3.10 && uv pip install .
+RUN uv venv --python 3.10
+
+# torch built for CUDA 12.8 (as the base image): the default PyPI torch needs a CUDA 13 driver
+RUN uv pip install torch --extra-index-url https://download.pytorch.org/whl/cu128 && \
+  uv pip install .
 
 ENTRYPOINT ["/app/.venv/bin/deeprank-ab-predict"]
 #==========================================================================#
