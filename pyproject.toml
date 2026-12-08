@@ -1,11 +1,10 @@
 [project]
 name = "deeprank-ab"
-version = "1.0.2"
+version = "1.1.0"
 description = "Scoring function for antibody-antigen interactions"
 requires-python = ">=3.10,<3.15"
 authors = [{ name = "Xiaotong Xu", email = "x.xu1@uu.nl" }]
 maintainers = [
-  { name = "Rodrigo V Honorato", email = "rvhonorato@pm.me" },
   { name = "BonvinLab", email = "bonvinlab.support@uu.nl" },
 ]
 readme = "README.md"
