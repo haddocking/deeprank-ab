@@ -22,6 +22,7 @@ from scripts.inference import (
     flag_low_contacts,
     get_chain_sequence,
     hdf5_to_csv,
+    main,
     parse_output,
     remove_non_amino_acids,
     three_to_one,
@@ -81,6 +82,12 @@ def test_clamp_cores_respects_task_count(monkeypatch):
 def test_clamp_cores_never_below_one(monkeypatch):
     monkeypatch.setattr("scripts.inference.available_cores", lambda: 8)
     assert clamp_cores(requested=0, task_count=0) == 1
+
+
+def test_num_cores_below_one_is_rejected(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["deeprank-ab-predict", "model.pdb", "--num_cores", "0"])
+    with pytest.raises(SystemExit):
+        main()
 
 
 def test_available_cores_uses_cores_given_to_the_job(monkeypatch):

@@ -1268,10 +1268,15 @@ def main():
         "--num_cores",
         type=int,
         default=MAX_cores,
-        help=f"Number of cores to use (default: all available, up to {MAX_cores})",
+        help=(
+            f"Number of cores to use (default: all available cores, capped at {MAX_cores}; "
+            "on a cluster, set it to the cores of the job)"
+        ),
     )
 
     args = parser.parse_args()
+    if args.num_cores < 1:
+        parser.error("--num_cores must be at least 1")
 
     pdb_file = Path(args.pdb_file)
 
@@ -1393,7 +1398,7 @@ def main():
 
     log.info(f"Workspace -> {work}")
 
-    cores = max(1, min(args.num_cores, MAX_cores, available_cores()))
+    cores = min(args.num_cores, MAX_cores, available_cores())
 
     processed_dir = work / "processed"
     processed_dir.mkdir(exist_ok=True)
