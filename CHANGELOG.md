@@ -1,0 +1,11 @@
+## v1.1.0
+
+- New `--num_cores` option; the prediction step no longer starts 96 worker processes but uses the available cores, at most `--num_cores` (Issue #29).
+- Supports Python 3.10 to 3.14 and current dependency versions (e.g. numpy 2, torch ≥ 2.6) instead of exact pins on Python 3.10; predicted DockQ values are unchanged (Issue #27).
+- Waters, ions and ligands are removed from the input models: they ended up as `X` in the ESM-2 and annotation sequences, and a chain made only of them was taken as an antigen
+  chain and merged into the antigen. Modified amino acids are kept (Issue #23).
+- A model without antibody-antigen interface is reported in the output CSV with `predicted_dockq` `NA` and `vdw_clash_flag` `not_checked`, instead of being left out (Issue #22).
+- Docker: `/cache` is writable in the images, so the README command (`--user` with a named volume) no longer fails with `PermissionError` on the first run. Remove a volume created
+  by such a failed run once with `docker volume rm deeprank-ab-weights` (Issue #21).
+- Added `CITATION.cff`, the AI declaration (`aidecl.yaml`), `CLAUDE.md`, and issue and pull-request templates (Issue #19).
+
