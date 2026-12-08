@@ -86,6 +86,16 @@ def PreCluster(dataset, method):
 # Dataset
 # ---------------------------
 
+# Module-level functions, not lambdas: DataLoader workers pickle the dataset
+# (forkserver is the default on Linux from Python 3.14)
+def _dist_transform(x):
+    return np.tanh(-x / 2 + 2) + 1
+
+
+def _rij_transform(arr):
+    return arr / (np.linalg.norm(arr, axis=1, keepdims=True) + 1e-6)
+
+
 class HDF5DataSet(Dataset):
     def __init__(
         self,
@@ -101,8 +111,8 @@ class HDF5DataSet(Dataset):
         node_feature="all",
         edge_feature="all",
         clustering_method="mcl",
-        dist_transform=lambda x: np.tanh(-x / 2 + 2) + 1,
-        rij_transform=lambda arr: arr / (np.linalg.norm(arr, axis=1, keepdims=True) + 1e-6),
+        dist_transform=_dist_transform,
+        rij_transform=_rij_transform,
     ):
         """
         Initialize dataset backed by one or more HDF5 files.

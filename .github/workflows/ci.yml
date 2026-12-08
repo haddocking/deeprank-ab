@@ -10,6 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      matrix:
+        # Oldest and newest supported versions
+        python-version: ["3.10", "3.14"]
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -17,7 +21,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
-          python-version: "3.10"
+          python-version: ${{ matrix.python-version }}
 
       # `freesasa` builds a C extension from source if no matching wheel exists
       - name: Install build tools
@@ -30,15 +34,17 @@ jobs:
         run: uv run pytest tests/unit -v --cov --cov-report=
 
       - name: Run e2e test
+        if: matrix.python-version == '3.14'
         run: uv run pytest tests/e2e -v --cov --cov-append --cov-report=
 
       - name: Generate coverage report
+        if: matrix.python-version == '3.14'
         run: |
           uv run coverage report
           uv run coverage xml
 
       - uses: codacy/codacy-coverage-reporter-action@89d6c85cfafaec52c72b6c5e8b2878d33104c699 # v1
-        if: github.event.pull_request.head.repo.full_name == github.repository
+        if: matrix.python-version == '3.14' && github.event.pull_request.head.repo.full_name == github.repository
         with:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
           coverage-reports: ./coverage.xml

@@ -788,6 +788,9 @@ def get_embedding(fasta_file: Path, output_dir: Path) -> List[Path]:
     log.info("Generating ESM embeddings...")
 
     esm_path = fetch_weights()
+    # torch>=2.6 loads with weights_only=True; the ESM-2 checkpoint holds an argparse.Namespace
+    if hasattr(torch.serialization, "add_safe_globals"):
+        torch.serialization.add_safe_globals([argparse.Namespace])
     model, alphabet = pretrained.load_model_and_alphabet(esm_path)
     model.eval()
     if torch.cuda.is_available():

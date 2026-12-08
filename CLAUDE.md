@@ -46,7 +46,6 @@ improve it, do not assume it is already optimal.
   output on purpose.
 - Do not modify or replace the pre-trained model (`src/weights/`) or the
   vendored ANARCI and voronota code.
-- Python 3.10 is the only supported version (`requires-python` in
-  `pyproject.toml`): avoid syntax and features newer than 3.10.
+- Python 3.10 to 3.14 are supported
 - Never create or push tags or releases unless explicitly asked: a release
   publishes the Docker images on GHCR and the package on PyPI.

@@ -22,6 +22,10 @@ Publication: https://www.nature.com/articles/s42003-026-10408-4
 pip install deeprank-ab
 ```
 
+On a GPU, the torch installed from PyPI needs an NVIDIA driver for CUDA 13. With an older
+driver, torch does not see the GPU and the prediction runs on the CPU: install torch for your
+CUDA version first, e.g. `pip install torch --index-url https://download.pytorch.org/whl/cu128`.
+
 
 > [!IMPORTANT]
 > [ANARCI](https://github.com/oxpig/ANARCI) is vendored at `src/tools/ANARCI/anarci/`, not a pip
