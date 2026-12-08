@@ -84,7 +84,6 @@ INCLUDE = ["per_tok"]
 
 MAX_cores = 50
 BATCH_SIZE = 64
-NUM_WORKERS = 96
 
 TARGET = "dockq"
 TASK = "reg"
@@ -132,13 +131,20 @@ def _free_chain_id(occupied: set) -> str:
     raise RuntimeError("Ran out of available chain IDs — too many chains in structure.")
 
 
+def available_cores() -> int:
+    """Number of cores this process may run on (CPU affinity, e.g. set by taskset or docker --cpuset-cpus)."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:  # not available on macOS
+        return os.cpu_count() or 1
+
+
 def clamp_cores(requested: int, task_count: int) -> int:
     """
     Clamp number of cores to avoid creating more processes than tasks.
-    Prevents nproc from exceeding CPU count or task count.
+    Prevents nproc from exceeding the available cores or task count.
     """
-    avail = os.cpu_count() or 1
-    return max(1, min(requested, avail, task_count))
+    return max(1, min(requested, available_cores(), task_count))
 
 
 def merge_antigen_chains(
@@ -1055,6 +1061,7 @@ def deeprank_evaluate_model(
     hdf5_test: str,
     model_path: str = str(MODEL_PATH),
     save_name: str = "eval_predictions.hdf5",
+    num_workers: int = 1,
 ) -> Path:
     net = NeuralNet(
         database=hdf5_test,
@@ -1064,7 +1071,7 @@ def deeprank_evaluate_model(
         target=None,
         task=TASK,
         batch_size=BATCH_SIZE,
-        num_workers=NUM_WORKERS,
+        num_workers=num_workers,
         device_name=DEVICE,
         shuffle=False,
         pretrained_model=model_path,
@@ -1257,6 +1264,13 @@ def main():
         help="Antigen chain ID (auto-detected via ANARCI if omitted)",
     )
 
+    parser.add_argument(
+        "--num_cores",
+        type=int,
+        default=MAX_cores,
+        help=f"Number of cores to use (default: all available, up to {MAX_cores})",
+    )
+
     args = parser.parse_args()
 
     pdb_file = Path(args.pdb_file)
@@ -1379,8 +1393,7 @@ def main():
 
     log.info(f"Workspace -> {work}")
 
-    avail = os.cpu_count() or 1
-    cores = max(1, min(MAX_cores, avail))
+    cores = max(1, min(args.num_cores, MAX_cores, available_cores()))
 
     processed_dir = work / "processed"
     processed_dir.mkdir(exist_ok=True)
@@ -1476,6 +1489,7 @@ def main():
         str(graph_out),
         model_path=str(MODEL_PATH),
         save_name=f"{identificator}_predictions.hdf5",
+        num_workers=n_cores_graph,
     )
 
     pred_h5 = work / f"{identificator}_predictions.hdf5"
