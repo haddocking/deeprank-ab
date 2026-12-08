@@ -7,6 +7,7 @@ DockQ score plus structural quality flags.
 
 [![ci](https://github.com/haddocking/deeprank-ab/actions/workflows/ci.yml/badge.svg)](https://github.com/haddocking/deeprank-ab/actions/workflows/ci.yml)
 [![AI Declaration](https://img.shields.io/badge/AI_Declaration-aidecl.yaml-blue)](aidecl.yaml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24979605.svg)](https://doi.org/10.5281/zenodo.24979605)
 
 Publication: https://www.nature.com/articles/s42003-026-10408-4
 
