@@ -43,7 +43,9 @@ and `--gpus all` to actually exercise the GPU path — CI can only build-check i
 
 ## CI
 
-- `ci.yml` — runs the unit tests on Python 3.10 and 3.14 and the end-to-end test on 3.14 (Ubuntu) and build-checks both Dockerfiles (no push).
+- `ci.yml` — runs the unit tests on Python 3.10 and 3.14, and with the minimum dependency versions
+  of `pyproject.toml` (Python 3.10); the end-to-end test runs on 3.14 and with the minimum versions.
+  It also build-checks both Dockerfiles (no push).
 - `docker-publish.yml` — builds and pushes both image variants to GHCR: `pr-<number>-{cpu,gpu}`
   on pull requests (work-in-progress images, not for general use), `<tag>-{cpu,gpu}` +
   `latest-{cpu,gpu}` on release.
