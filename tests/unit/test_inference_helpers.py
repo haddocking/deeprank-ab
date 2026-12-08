@@ -15,12 +15,14 @@ from scripts.inference import (
     _free_chain_id,
     _norm_chain,
     _read_fasta_sequences,
+    available_cores,
     ca_coords,
     clamp_cores,
     correct_json,
     flag_low_contacts,
     get_chain_sequence,
     hdf5_to_csv,
+    main,
     parse_output,
     remove_non_amino_acids,
     three_to_one,
@@ -67,19 +69,32 @@ def test_free_chain_id_raises_when_exhausted():
 # clamp_cores
 # ---------------------------------------------------------------------------
 
-def test_clamp_cores_respects_cpu_count(monkeypatch):
-    monkeypatch.setattr("scripts.inference.os.cpu_count", lambda: 4)
+def test_clamp_cores_respects_available_cores(monkeypatch):
+    monkeypatch.setattr("scripts.inference.available_cores", lambda: 4)
     assert clamp_cores(requested=100, task_count=100) == 4
 
 
 def test_clamp_cores_respects_task_count(monkeypatch):
-    monkeypatch.setattr("scripts.inference.os.cpu_count", lambda: 100)
+    monkeypatch.setattr("scripts.inference.available_cores", lambda: 100)
     assert clamp_cores(requested=100, task_count=3) == 3
 
 
 def test_clamp_cores_never_below_one(monkeypatch):
-    monkeypatch.setattr("scripts.inference.os.cpu_count", lambda: 8)
+    monkeypatch.setattr("scripts.inference.available_cores", lambda: 8)
     assert clamp_cores(requested=0, task_count=0) == 1
+
+
+def test_num_cores_below_one_is_rejected(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["deeprank-ab-predict", "model.pdb", "--num_cores", "0"])
+    with pytest.raises(SystemExit):
+        main()
+
+
+def test_available_cores_uses_cores_given_to_the_job(monkeypatch):
+    # e.g. taskset -c 0,1 on a 96-core node
+    monkeypatch.setattr("scripts.inference.os.sched_getaffinity", lambda pid: {0, 1}, raising=False)
+    monkeypatch.setattr("scripts.inference.os.cpu_count", lambda: 96)
+    assert available_cores() == 2
 
 
 # ---------------------------------------------------------------------------

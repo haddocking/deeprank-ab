@@ -117,6 +117,8 @@ Input requirements:
 - PDB file (single model or ensemble supported). Only amino acids are used: waters, ions and
   ligands are removed from the input. Modified amino acids are kept.
 - Optional chain overrides: `--heavy_chain_id`, `--light_chain_id`, `--antigen_chain_id`
+- Optional `--num_cores`: number of cores to use (default: all the cores the process may run on,
+  up to 50). On a cluster, set it to the cores of the job: a job may see all the cores of the node.
 
 If not provided, chains are auto-detected via ANARCI.
 
