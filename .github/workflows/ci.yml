@@ -6,7 +6,33 @@ on:
   pull_request:
 
 jobs:
+  # Decide whether the code has to be tested: everything but the *.md files
+  # counts as code. A pull request that changes only *.md files skips the
+  # jobs; every other push is tested.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      # needed on pushes to main, where the filter compares commits with git
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          # a file is code when it matches every pattern, i.e. is not a *.md
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+
   test:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -57,6 +83,8 @@ jobs:
           coverage-reports: ./coverage.xml
 
   docker-build:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -78,3 +106,21 @@ jobs:
           file: Dockerfile.${{ matrix.variant }}
           push: false
           platforms: linux/amd64
+
+  ci-passed:
+    # One check summarising all jobs, also when they were skipped because the
+    # pull request changes only *.md files.
+    if: always()
+    needs: [changes, test, docker-build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: all jobs passed
+        run: |
+          echo 'test: ${{ needs.test.result }}, docker-build: ${{ needs.docker-build.result }}'
+          test '${{ needs.changes.result }}' = success
+          if [ '${{ needs.changes.outputs.code }}' = false ]; then
+            echo 'The pull request changes only *.md files.'
+            exit 0
+          fi
+          test '${{ needs.test.result }}' = success
+          test '${{ needs.docker-build.result }}' = success

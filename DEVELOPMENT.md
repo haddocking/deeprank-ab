@@ -53,6 +53,9 @@ and `--gpus all` to actually exercise the GPU path — CI can only build-check i
   publishing (no stored token). Requires the trusted publisher to be registered on PyPI first
   (repo + workflow filename + environment name) before the first release.
 
+A pull request that changes only `*.md` files skips the tests and the Docker builds and pushes;
+the `ci-passed` check of `ci.yml` then still reports success.
+
 ## Pull requests
 
 Work on a branch and open a pull request into `main`; fill in the pull-request
