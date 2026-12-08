@@ -3,6 +3,9 @@ name: build and push docker image
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    # no images for pull requests that change only *.md files
+    paths-ignore:
+      - '**.md'
   release:
     types: [published]
 
