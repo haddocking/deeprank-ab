@@ -19,15 +19,15 @@ improve it, do not assume it is already optimal.
 
 - `README.md`: installation, Docker images, the `deeprank-ab-predict` command
   line, the pipeline and its output files.
-- `scripts/inference.py`: the `deeprank-ab-predict` command line and the full
+- `src/deeprank_ab/main.py`: the `deeprank-ab-predict` command line and the full
   pipeline (chain detection, ESM-2 embeddings, CDR annotation, graphs,
   prediction); `scripts/batch_pipeline.py` for batches of structures.
-- `src/`: graph generation (`GraphGenMP.py`, `AtomGraph.py`,
+- `src/deeprank_ab/`: graph generation (`GraphGenMP.py`, `AtomGraph.py`,
   `ResidueGraph.py`, `Graph.py`), the network (`EGNN.py`,
   `NeuralNet_focal_EMA.py`, `DataSet.py`, `Metrics.py`) and `tools/`.
-- `src/weights/`: the pre-trained model and the VdW energy bounds.
-- `src/tools/ANARCI/`, `src/tools/voronota/`: vendored third-party code and
-  x86-64 Linux binaries.
+- `src/deeprank_ab/data/`: the pre-trained model and the VdW energy bounds.
+- `src/deeprank_ab/tools/ANARCI/`, `src/deeprank_ab/tools/voronota/`: vendored
+  third-party code and x86-64 Linux binaries.
 - `aidecl.yaml`: the AI declaration; update it when a new AI tool or kind of
   use is added.
 - `DEVELOPMENT.md`: development setup, tests, Docker, CI and pull requests.
@@ -44,7 +44,7 @@ improve it, do not assume it is already optimal.
   prediction for `example/test.pdb`; run it before and after any change to the
   graph, features or network, and say so explicitly if a change alters the
   output on purpose.
-- Do not modify or replace the pre-trained model (`src/weights/`) or the
+- Do not modify or replace the pre-trained model (`src/deeprank_ab/data/`) or the
   vendored ANARCI and voronota code.
 - Python 3.10 to 3.14 are supported
 - Never create or push tags or releases unless explicitly asked: a release
