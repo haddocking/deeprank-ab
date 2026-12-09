@@ -301,22 +301,32 @@ def split_hl_chain(pdb_files: List[Path], chain_id: str) -> Tuple[str, str]:
     chain, as in haddock3) into two chains, in place in every file: each part
     keeps the residues from the start of its domain up to the next domain, so a
     Fab heavy constant domain stays with the heavy chain. The domains are found
-    on the first file. Returns the (heavy, light) chain IDs: the first part keeps
-    chain_id, the second gets a free ID.
+    in every file (ANARCI runs once per distinct sequence, see anarci_domains).
+    Returns the (heavy, light) chain IDs: the first part keeps chain_id, the
+    second gets a free ID.
     """
-    structures = [PDBParser(QUIET=True).get_structure("model", f) for f in pdb_files]
-    domains = anarci_domains(get_chain_sequence(structures[0], chain_id))
-    types = [chain_type for chain_type, _ in domains]
-    if len(domains) != 2 or "H" not in types or not set(types) & {"L", "K"}:
-        raise ValueError(
-            f"Chain {chain_id} should hold one heavy and one light domain, "
-            f"ANARCI found {types or 'none'}"
-        )
-    split_at = domains[1][1]
-    new_id = _free_chain_id({c.id for c in structures[0].get_chains()})
-
-    for pdb_file, structure in zip(pdb_files, structures):
+    types, new_id, split_ats = None, None, set()
+    for pdb_file in pdb_files:
+        structure = PDBParser(QUIET=True).get_structure("model", pdb_file)
         model = structure[0]
+        domains = anarci_domains(get_chain_sequence(structure, chain_id))
+        found = [chain_type for chain_type, _ in domains]
+        if len(domains) != 2 or "H" not in found or not set(found) & {"L", "K"}:
+            raise ValueError(
+                f"Chain {chain_id} of {pdb_file.name} should hold one heavy and one "
+                f"light domain, ANARCI found {found or 'none'}"
+            )
+        if types is None:
+            types = found
+            new_id = _free_chain_id({c.id for c in model.get_chains()})
+        elif (found[0] == "H") != (types[0] == "H"):
+            raise ValueError(
+                f"Chain {chain_id} of {pdb_file.name}: heavy and light domains are in "
+                f"the other order than in {pdb_files[0].name}"
+            )
+
+        split_at = domains[1][1]
+        split_ats.add(split_at + 1)
         second = Chain(new_id)
         for r in list(model[chain_id])[split_at:]:
             model[chain_id].detach_child(r.id)
@@ -326,7 +336,7 @@ def split_hl_chain(pdb_files: List[Path], chain_id: str) -> Tuple[str, str]:
 
     log.info(
         f"Chain {chain_id} holds a {types[0]} and a {types[1]} domain: split at "
-        f"residue {split_at + 1} into chains {chain_id} and {new_id}"
+        f"residue {', '.join(map(str, sorted(split_ats)))} into chains {chain_id} and {new_id}"
     )
     return (chain_id, new_id) if types[0] == "H" else (new_id, chain_id)
 

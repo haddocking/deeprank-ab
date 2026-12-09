@@ -15,6 +15,7 @@ from Bio.PDB.Structure import Structure
 
 from deeprank_ab.main import (
     EXPECTED_CHECKSUMS,
+    anarci_domains,
     _free_chain_id,
     _norm_chain,
     _read_fasta_sequences,
@@ -386,14 +387,32 @@ def test_detect_chains_returns_a_merged_hl_chain_as_heavy_and_light(tmp_path, mo
     assert detect_chains_anarci(pdb_file) == ("A", "A", ["B"])
 
 
-def test_split_hl_chain_splits_every_model_at_the_light_domain(tmp_path, monkeypatch):
-    models = [tmp_path / "m1.pdb", tmp_path / "m2.pdb"]
-    for m in models:
-        _write_pdb(m, [("CA", "A", i, float(i), 0.0, 0.0) for i in range(1, 7)]
+def test_split_hl_chain_splits_each_model_at_its_light_domain(tmp_path, monkeypatch):
+    # m2 lacks a heavy-chain residue, so its light domain starts one residue earlier
+    models = {tmp_path / "m1.pdb": 6, tmp_path / "m2.pdb": 5}
+    for m, n in models.items():
+        _write_pdb(m, [("CA", "A", i, float(i), 0.0, 0.0) for i in range(1, n + 1)]
                    + [("CA", "B", 1, 0.0, 9.0, 0.0)])
-    monkeypatch.setattr("deeprank_ab.main.anarci_domains", lambda seq: [("H", 0), ("K", 4)])
+    monkeypatch.setattr(
+        "deeprank_ab.main.anarci_domains", lambda seq: [("H", 0), ("K", len(seq) - 2)]
+    )
 
-    assert split_hl_chain(models, "A") == ("A", "C")
-    for m in models:
+    assert split_hl_chain(list(models), "A") == ("A", "C")
+    for m, n in models.items():
         chains = {c.id: len(c) for c in PDBParser(QUIET=True).get_structure("m", m)[0]}
-        assert chains == {"A": 4, "B": 1, "C": 2}
+        assert chains == {"A": n - 2, "B": 1, "C": 2}
+
+
+def test_anarci_domains_runs_anarci_once_per_sequence(monkeypatch):
+    calls = []
+    numbered = [[([], 0, 9), ([], 10, 19)]]
+    details = [[{"chain_type": "H"}, {"chain_type": "K"}]]
+    monkeypatch.setattr(
+        "deeprank_ab.main.anarci",
+        lambda seqs, **kw: calls.append(seqs) or (numbered, details, None),
+    )
+    anarci_domains.cache_clear()
+    seq = "EVQLVESGG" * 3  # not a real chain: ANARCI is stubbed
+    assert anarci_domains(seq) == anarci_domains(seq) == [("H", 0), ("K", 10)]
+    assert len(calls) == 1
+    anarci_domains.cache_clear()
