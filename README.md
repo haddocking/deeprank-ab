@@ -123,6 +123,18 @@ Input requirements:
 
 If not provided, chains are auto-detected via ANARCI.
 
+From Python (e.g. in a haddock3 module), `run_predictions` scores a list of PDB files with the same
+options and returns the path of the predictions CSV:
+
+```python
+from deeprank_ab.main import run_predictions
+
+csv = run_predictions(["model_1.pdb", "model_2.pdb"], num_cores=4, output_dir="deeprank_ab_run")
+```
+
+The files must have different names. The chains are detected on the first model and used for all.
+Without `output_dir`, the run is written to the current directory, as by `deeprank-ab-predict`.
+
 ## Pipeline
 
 ```mermaid

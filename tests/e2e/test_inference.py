@@ -56,3 +56,24 @@ def test_inference_smoke(tmp_path):
     # quality flags are one of the documented enum values
     assert row["HL_contact_flag"] in ("ok", "low_HL_contacts", "not_applicable")
     assert row["vdw_clash_flag"] in ("ok", "potential_clash")
+
+
+@pytest.mark.e2e
+def test_run_predictions_scores_a_list_of_models(tmp_path, monkeypatch):
+    # as haddock3 calls it: several model files, an output directory
+    from deeprank_ab.main import run_predictions
+
+    second = tmp_path / "test2.pdb"
+    second.write_text(TEST_PDB.read_text())
+    cwd = tmp_path / "cwd"
+    cwd.mkdir()
+    monkeypatch.chdir(cwd)
+
+    csv = run_predictions([TEST_PDB, second], num_cores=2, output_dir=tmp_path / "out")
+
+    assert csv.parent == tmp_path / "out"
+    df = pd.read_csv(csv)
+    assert sorted(df["pdb_id"]) == ["test", "test2"]
+    assert df["predicted_dockq"].tolist() == pytest.approx([0.797, 0.797], abs=0.05)
+    # nothing is written to the current directory
+    assert list(cwd.iterdir()) == []

@@ -1,5 +1,6 @@
 ## Unreleased
 
+- New run_predictions() function to score a list of PDB files from Python (e.g. haddock3); the command line is unchanged (Issue #31).
 - The code is installed as one `deeprank_ab` package instead of the top-level `src` and `scripts` packages; the `deeprank-ab-predict` command is unchanged (Issue #30).
 
 ## v1.1.0
