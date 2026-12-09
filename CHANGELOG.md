@@ -1,5 +1,6 @@
 ## Unreleased
 
+- HL_contact_flag is computed on the model itself; models whose names start with another model's name (e.g. model_1 and model_10) can no longer get each other's flag (Issue #47).
 - Outside Docker, the ESM-2 weights are downloaded once to the torch hub cache 
   (~/.cache/torch/hub/checkpoints) instead of into the current directory (Issue #46).
 - New run_predictions() function to score a list of PDB files from Python (e.g. haddock3); the command line is unchanged (Issue #31).
