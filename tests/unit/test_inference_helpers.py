@@ -7,6 +7,7 @@ import h5py
 import numpy as np
 import pandas as pd
 import pytest
+from Bio.PDB import PDBParser
 from Bio.PDB.Chain import Chain
 from Bio.PDB.Model import Model
 from Bio.PDB.Residue import Residue
@@ -21,6 +22,7 @@ from deeprank_ab.main import (
     ca_coords,
     clamp_cores,
     correct_json,
+    detect_chains_anarci,
     fetch_weights,
     flag_low_contacts,
     get_chain_sequence,
@@ -29,6 +31,7 @@ from deeprank_ab.main import (
     parse_output,
     remove_non_amino_acids,
     run_predictions,
+    split_hl_chain,
     three_to_one,
 )
 
@@ -369,3 +372,28 @@ def test_flag_low_contacts_false_when_many_contacts(tmp_path):
     atoms += [("CA", "L", i, 0.5, 0.0, 0.0) for i in range(1, 20)]
     _write_pdb(pdb_file, atoms)
     assert flag_low_contacts(pdb_file, "H", "L", threshold=15) is False
+
+
+# ---------------------------------------------------------------------------
+# heavy and light chains merged into one chain (haddock3), #50
+# ---------------------------------------------------------------------------
+
+def test_detect_chains_returns_a_merged_hl_chain_as_heavy_and_light(tmp_path, monkeypatch):
+    pdb_file = tmp_path / "t.pdb"
+    _write_pdb(pdb_file, [("CA", c, i, float(i), 0.0, 0.0) for c in "AB" for i in range(1, 13)])
+    domains = iter([[("H", 0), ("K", 6)], []])  # chain A, then chain B
+    monkeypatch.setattr("deeprank_ab.main.anarci_domains", lambda seq: next(domains))
+    assert detect_chains_anarci(pdb_file) == ("A", "A", ["B"])
+
+
+def test_split_hl_chain_splits_every_model_at_the_light_domain(tmp_path, monkeypatch):
+    models = [tmp_path / "m1.pdb", tmp_path / "m2.pdb"]
+    for m in models:
+        _write_pdb(m, [("CA", "A", i, float(i), 0.0, 0.0) for i in range(1, 7)]
+                   + [("CA", "B", 1, 0.0, 9.0, 0.0)])
+    monkeypatch.setattr("deeprank_ab.main.anarci_domains", lambda seq: [("H", 0), ("K", 4)])
+
+    assert split_hl_chain(models, "A") == ("A", "C")
+    for m in models:
+        chains = {c.id: len(c) for c in PDBParser(QUIET=True).get_structure("m", m)[0]}
+        assert chains == {"A": 4, "B": 1, "C": 2}

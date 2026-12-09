@@ -12,6 +12,7 @@ warnings.filterwarnings(
 
 
 import argparse
+import functools
 import hashlib
 import json
 import logging
@@ -279,6 +280,57 @@ def check_vdw_clashes(
 # ===============================================================
 # CHAIN AUTO-DETECTION
 # ===============================================================
+@functools.lru_cache(maxsize=None)  # detection and split_hl_chain ask for the same chain
+def anarci_domains(seq: str) -> List[Tuple[str, int]]:
+    """Antibody variable domains found by ANARCI in seq, in sequence order, as
+    (chain type H/K/L, index of the first residue of the domain in seq)."""
+    numbered, details, _ = anarci(
+        [("chain", seq)],
+        scheme="imgt",
+        assign_germline=True,
+        hmmerpath=hmmscan_path,
+    )
+    if numbered[0] is None:
+        return []
+    return [(d["chain_type"], n[1]) for n, d in zip(numbered[0], details[0])]
+
+
+def split_hl_chain(pdb_files: List[Path], chain_id: str) -> Tuple[str, str]:
+    """
+    Split a chain holding both a heavy and a light domain (H and L merged into one
+    chain, as in haddock3) into two chains, in place in every file: each part
+    keeps the residues from the start of its domain up to the next domain, so a
+    Fab heavy constant domain stays with the heavy chain. The domains are found
+    on the first file. Returns the (heavy, light) chain IDs: the first part keeps
+    chain_id, the second gets a free ID.
+    """
+    structures = [PDBParser(QUIET=True).get_structure("model", f) for f in pdb_files]
+    domains = anarci_domains(get_chain_sequence(structures[0], chain_id))
+    types = [chain_type for chain_type, _ in domains]
+    if len(domains) != 2 or "H" not in types or not set(types) & {"L", "K"}:
+        raise ValueError(
+            f"Chain {chain_id} should hold one heavy and one light domain, "
+            f"ANARCI found {types or 'none'}"
+        )
+    split_at = domains[1][1]
+    new_id = _free_chain_id({c.id for c in structures[0].get_chains()})
+
+    for pdb_file, structure in zip(pdb_files, structures):
+        model = structure[0]
+        second = Chain(new_id)
+        for r in list(model[chain_id])[split_at:]:
+            model[chain_id].detach_child(r.id)
+            second.add(r)
+        model.add(second)
+        _save_keeping_remarks(structure, pdb_file)
+
+    log.info(
+        f"Chain {chain_id} holds a {types[0]} and a {types[1]} domain: split at "
+        f"residue {split_at + 1} into chains {chain_id} and {new_id}"
+    )
+    return (chain_id, new_id) if types[0] == "H" else (new_id, chain_id)
+
+
 # TODO: function too complex, refactor
 def detect_chains_anarci(pdb_file: Path) -> Tuple[str, Optional[str], str]:
     parser = PDBParser(QUIET=True)
@@ -297,31 +349,18 @@ def detect_chains_anarci(pdb_file: Path) -> Tuple[str, Optional[str], str]:
             antigen_chains.append(chain.id)
             continue
 
-        results, _, details = anarci(
-            [(chain.id, seq)],
-            scheme="imgt",
-            assign_germline=True,
-            hmmerpath=hmmscan_path,
-        )
+        types = {chain_type for chain_type, _ in anarci_domains(seq)}
+        if types:
+            log.info(f"Chain {chain.id}: ANARCI domains = {sorted(types)}")
 
-        hit = results[0]  # hits for this sequence
-        det = details[0]  # detail dicts for this sequence
-
-        if hit is None or all(h is None for h in hit):
+        # a chain with both domains (H and L merged, as in haddock3) is
+        # returned as heavy and light; it is split later
+        if "H" in types:
+            heavy_chains.append(chain.id)
+        if types & {"L", "K"}:
+            light_chains.append(chain.id)
+        if not types & {"H", "L", "K"}:
             antigen_chains.append(chain.id)
-        else:
-            # details[0] is a list of dicts, one per domain hit
-            chain_type = det[1][0][-1]
-            if chain_type == "H":
-                heavy_chains.append(chain.id)
-            elif chain_type in ("L", "K"):
-                light_chains.append(chain.id)
-            else:
-                antigen_chains.append(chain.id)
-
-            log.info(
-                f"Chain {chain.id}: ANARCI chain_type = {chain_type} if hit and det else 'no hit'"
-            )
 
     log.info(
         f"ANARCI detected → heavy={heavy_chains}, light={light_chains}, "
@@ -473,6 +512,18 @@ class _AminoAcidSelect(Select):
         )
 
 
+def _save_keeping_remarks(structure, pdb_file: Path, select=None) -> None:
+    """Write structure over pdb_file, keeping the REMARK lines of pdb_file."""
+    with open(pdb_file, "r") as f:
+        remarks = [line for line in f if line.startswith("REMARK")]
+
+    io = PDBIO()
+    io.set_structure(structure)
+    with open(pdb_file, "w") as f:
+        f.writelines(remarks)
+        io.save(f, select=select or Select())
+
+
 def remove_non_amino_acids(pdb_file: Path) -> None:
     """
     Remove waters, ions and ligands from a model PDB, in place. They would
@@ -485,14 +536,7 @@ def remove_non_amino_acids(pdb_file: Path) -> None:
     if not removed:
         return
 
-    with open(pdb_file, "r") as f:
-        remarks = [line for line in f if line.startswith("REMARK")]
-
-    io = PDBIO()
-    io.set_structure(structure)
-    with open(pdb_file, "w") as f:
-        f.writelines(remarks)
-        io.save(f, select=select)
+    _save_keeping_remarks(structure, pdb_file, select=select)
 
     log.warning(
         f"Removed {len(removed)} non-amino-acid residue(s) (waters, ions, "
@@ -1364,6 +1408,9 @@ def run_predictions(
             AID_list = [manual_antigen]
 
         log.info(f"Final chains -> H={HID}, L={LID}, Ag={AID_list}")
+
+    if HID == LID:
+        HID, LID = split_hl_chain(pdb_models, HID)
 
     # ============================================================
     # 4. Merge multi-chain antigens into chain B

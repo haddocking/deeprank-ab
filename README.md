@@ -127,7 +127,10 @@ Input requirements:
 - Optional `--num_cores`: number of cores to use (default: all the cores the process may run on,
   up to 50). On a cluster, set it to the cores of the job: a job may see all the cores of the node.
 
-If not provided, chains are auto-detected via ANARCI.
+If not provided, chains are auto-detected via ANARCI. A chain that holds both the heavy and the
+light domain (the two antibody chains merged into one, as in HADDOCK models) is split into heavy
+and light before scoring; to give such a chain yourself, pass it as both `--heavy_chain_id` and
+`--light_chain_id`.
 
 From Python (e.g. in a haddock3 module), `run_predictions` scores a list of PDB files with the same
 options and returns the path of the predictions CSV:
