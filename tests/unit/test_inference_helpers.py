@@ -1,4 +1,4 @@
-"""Unit tests for pure/near-pure helpers in scripts/inference.py."""
+"""Unit tests for pure/near-pure helpers in deeprank_ab/main.py."""
 
 import json
 
@@ -11,7 +11,7 @@ from Bio.PDB.Model import Model
 from Bio.PDB.Residue import Residue
 from Bio.PDB.Structure import Structure
 
-from scripts.inference import (
+from deeprank_ab.main import (
     _free_chain_id,
     _norm_chain,
     _read_fasta_sequences,
@@ -70,17 +70,17 @@ def test_free_chain_id_raises_when_exhausted():
 # ---------------------------------------------------------------------------
 
 def test_clamp_cores_respects_available_cores(monkeypatch):
-    monkeypatch.setattr("scripts.inference.available_cores", lambda: 4)
+    monkeypatch.setattr("deeprank_ab.main.available_cores", lambda: 4)
     assert clamp_cores(requested=100, task_count=100) == 4
 
 
 def test_clamp_cores_respects_task_count(monkeypatch):
-    monkeypatch.setattr("scripts.inference.available_cores", lambda: 100)
+    monkeypatch.setattr("deeprank_ab.main.available_cores", lambda: 100)
     assert clamp_cores(requested=100, task_count=3) == 3
 
 
 def test_clamp_cores_never_below_one(monkeypatch):
-    monkeypatch.setattr("scripts.inference.available_cores", lambda: 8)
+    monkeypatch.setattr("deeprank_ab.main.available_cores", lambda: 8)
     assert clamp_cores(requested=0, task_count=0) == 1
 
 
@@ -92,8 +92,8 @@ def test_num_cores_below_one_is_rejected(monkeypatch):
 
 def test_available_cores_uses_cores_given_to_the_job(monkeypatch):
     # e.g. taskset -c 0,1 on a 96-core node
-    monkeypatch.setattr("scripts.inference.os.sched_getaffinity", lambda pid: {0, 1}, raising=False)
-    monkeypatch.setattr("scripts.inference.os.cpu_count", lambda: 96)
+    monkeypatch.setattr("deeprank_ab.main.os.sched_getaffinity", lambda pid: {0, 1}, raising=False)
+    monkeypatch.setattr("deeprank_ab.main.os.cpu_count", lambda: 96)
     assert available_cores() == 2
 
 

@@ -1,4 +1,4 @@
-"""Unit tests for pure numpy/sklearn math in src/Metrics.py.
+"""Unit tests for pure numpy/sklearn math in deeprank_ab/Metrics.py.
 
 Note: `_safe_div` has a real bug for array inputs — `np.divide(num, den,
 where=(den != 0))` is called without an `out=` array, so positions where the
@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from sklearn.metrics import mean_absolute_error, r2_score, roc_auc_score
 
-from src.Metrics import (
+from deeprank_ab.Metrics import (
     Metrics,
     _finite_pairmask,
     _safe_div,

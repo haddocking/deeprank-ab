@@ -1,8 +1,8 @@
-"""Unit tests for pure/near-pure helpers in src/tools/annotate.py."""
+"""Unit tests for pure/near-pure helpers in deeprank_ab/tools/annotate.py."""
 
 import pytest
 
-from src.tools.annotate import (
+from deeprank_ab.tools.annotate import (
     _norm_role_from_id,
     extract_chain_sequence,
     locate,

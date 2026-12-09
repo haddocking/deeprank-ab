@@ -1,12 +1,12 @@
 import networkx as nx
 from pdb2sql import interface
-from tools.edge_orientation import compute_edge_orientation
-from tools.VoroArea import VoronotaAreas
+from .tools.edge_orientation import compute_edge_orientation
+from .tools.VoroArea import VoronotaAreas
 
 import numpy as np
 import os
-from Graph import Graph
-from tools import BSA
+from .Graph import Graph
+from .tools import BSA
 import torch
 
 class AtomGraph(Graph):

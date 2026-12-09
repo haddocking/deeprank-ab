@@ -1,4 +1,4 @@
-"""Round-trip test for src/Graph.py's nx2h5 / h52nx (NetworkX <-> HDF5).
+"""Round-trip test for deeprank_ab/Graph.py's nx2h5 / h52nx (NetworkX <-> HDF5).
 
 `type` edge attributes must be bytes (not str) -- nx2h5 stores edge feature
 arrays via np.array(...), and h5py has no conversion path for numpy's
@@ -10,7 +10,7 @@ import h5py
 import networkx as nx
 import numpy as np
 
-from src.Graph import Graph
+from deeprank_ab.Graph import Graph
 
 
 def _build_sample_graph():

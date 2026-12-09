@@ -1,8 +1,8 @@
-"""Unit tests for src/tools/forcefield_dr2.py parsers and lookup logic."""
+"""Unit tests for deeprank_ab/tools/forcefield_dr2.py parsers and lookup logic."""
 
 import pytest
 
-from src.tools.forcefield_dr2 import (
+from deeprank_ab.tools.forcefield_dr2 import (
     AtomicForcefield,
     ParamParser,
     PatchActionType,

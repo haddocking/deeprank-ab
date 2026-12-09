@@ -16,7 +16,7 @@ ENV REG_WEIGHT_PATH=/cache/esm2_t33_650M_UR50D-contact-regression.pt
 RUN mkdir -p /cache && chmod 777 /cache
 
 COPY . .
-RUN chmod +x src/tools/ANARCI/hmmscan src/tools/voronota/voronota
+RUN chmod +x src/deeprank_ab/tools/ANARCI/hmmscan src/deeprank_ab/tools/voronota/voronota
 
 RUN uv venv --python 3.10
 

@@ -31,26 +31,13 @@ from esm import FastaBatchedDataset, pretrained
 import numpy as np
 from tqdm import tqdm
 
-# Add project root
-import sys
-
-sys.path.append(str(Path(__file__).resolve().parent.parent))
-
-BASE = Path(__file__).resolve().parents[1]  # DeepRank-Ab/
-hmmscan_path = BASE / "src" / "tools" / "ANARCI"
-
-# vendored anarci package (its setup.py is incompatible with modern pip/wheel builds);
-# ships its own germline HMM database under anarci/dat/
-sys.path.insert(0, str(hmmscan_path))
-from anarci import anarci
-
-
 # Local modules
-from src.DataSet import HDF5DataSet, PreCluster
-from src.GraphGenMP import GraphHDF5
-from src.tools.annotate import annotate_folder_one_by_one_mp
-from src.NeuralNet_focal_EMA import NeuralNet
-from src.EGNN import egnn
+from .DataSet import HDF5DataSet, PreCluster
+from .GraphGenMP import GraphHDF5
+from .tools.annotate import annotate_folder_one_by_one_mp, hmmscan_path
+from .tools.ANARCI.anarci import anarci
+from .NeuralNet_focal_EMA import NeuralNet
+from .EGNN import egnn
 
 
 from Bio.PDB.Structure import Structure
@@ -62,18 +49,13 @@ from Bio.PDB.Chain import Chain
 # CONFIGURATION
 # ===============================================================
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-ROOT_DIR = SCRIPT_DIR.parent
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 MODEL_PATH = (
-    ROOT_DIR
-    / "src"
-    / "weights"
-    / "af"
-    / "top_mse_ep37_mse2.3192e-02_treg_ydockq_b128_e100_lr2e-03.pth.tar"
+    DATA_DIR / "af" / "top_mse_ep37_mse2.3192e-02_treg_ydockq_b128_e100_lr2e-03.pth.tar"
 )
 
-VDW_BOUNDS_PATH = ROOT_DIR / "src" / "weights" / "vdw_energy_bounds.json"
+VDW_BOUNDS_PATH = DATA_DIR / "vdw_energy_bounds.json"
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 

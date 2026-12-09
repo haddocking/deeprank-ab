@@ -9,7 +9,7 @@ import h5py
 import copy
 from sklearn.preprocessing import RobustScaler
 
-from src.tools.community_pooling import community_detection, community_pooling
+from .tools.community_pooling import community_detection, community_pooling
 
 """
 Load graphs from one or more HDF5 files and produce PyG `Data` objects.

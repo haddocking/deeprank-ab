@@ -6,10 +6,10 @@ from time import time
 import networkx as nx
 from pdb2sql import interface
 
-from tools import BioWrappers, BSA
-from Graph import Graph
-from tools.edge_orientation import compute_edge_orientation
-from tools.VoroArea import VoronotaAreas 
+from .tools import BioWrappers, BSA
+from .Graph import Graph
+from .tools.edge_orientation import compute_edge_orientation
+from .tools.VoroArea import VoronotaAreas 
 
 
 
