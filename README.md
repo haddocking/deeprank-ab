@@ -9,11 +9,20 @@ models and predicting DockQ scores. Given a raw PDB, it runs chain detection, fe
 (ESM-2 embeddings, CDR annotation, atom-level graphs), and EGNN inference to produce a predicted
 DockQ score plus structural quality flags.
 
+![PyPI - Downloads](https://img.shields.io/pypi/dm/deeprank-ab)
+![PyPI - Version](https://img.shields.io/pypi/v/deeprank-ab)
+![PyPI - Python Version](https://img.shields.io/pypi/pyversions/deeprank-ab)
+![PyPI - License](https://img.shields.io/pypi/l/deeprank-ab)
+
 [![ci](https://github.com/haddocking/deeprank-ab/actions/workflows/ci.yml/badge.svg)](https://github.com/haddocking/deeprank-ab/actions/workflows/ci.yml)
 [![AI Declaration](https://img.shields.io/badge/AI_Declaration-aidecl.yaml-blue)](aidecl.yaml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24979605.svg)](https://doi.org/10.5281/zenodo.24979605)
 
-Publication: https://www.nature.com/articles/s42003-026-10408-4
+For details refer to our publication:
+
+> Xu X, Coratella I, Reys V, Bonvin AMJJ. DeepRank-Ab: a scoring function for
+> antibody-antigen complexes based on geometric deep learning. *Communications
+> Biology* **9**, 1160 (2026). https://doi.org/10.1038/s42003-026-10408-4
 
 ## Installation
 
