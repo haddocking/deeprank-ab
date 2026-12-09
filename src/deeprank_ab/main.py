@@ -1185,8 +1185,7 @@ def parse_output(
 
     for pdb_id in df["pdb_id"]:
         # ---- HL contact check (existing logic) ----
-        matches = list(original_pdb_dir.glob(f"{pdb_id}*.pdb"))
-        pdb_file = matches[0]
+        pdb_file = original_pdb_dir / f"{pdb_id}.pdb"
 
         if not heavy_chain_id or not light_chain_id:
             hl_flags.append("not_applicable")

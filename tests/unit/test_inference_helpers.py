@@ -275,6 +275,27 @@ def test_parse_output_reports_model_without_prediction_as_na(tmp_path):
     ]
 
 
+def test_parse_output_checks_hl_contacts_on_the_model_itself(tmp_path):
+    # model_1-2.pdb and model_10.pdb also match a "model_1*" prefix (#47);
+    # "model_1-2" sorts before "model_1", so a prefix match picks it first
+    close = [("CA", "H", i, 0.0, 0.0, 0.0) for i in range(1, 20)]
+    close += [("CA", "L", i, 0.5, 0.0, 0.0) for i in range(1, 20)]
+    apart = [("CA", "H", i, 0.0, 0.0, 0.0) for i in range(1, 20)]
+    apart += [("CA", "L", i, 0.0, 100.0, 0.0) for i in range(1, 20)]
+    _write_pdb(tmp_path / "model_1.pdb", close)
+    _write_pdb(tmp_path / "model_1-2.pdb", apart)
+    _write_pdb(tmp_path / "model_10.pdb", apart)
+    csv_path = tmp_path / "pred.csv"
+    csv_path.write_text("mol,dockq\nmodel_1,0.8\nmodel_1-2,0.3\nmodel_10,0.2\n")
+    parse_output(str(csv_path), tmp_path, heavy_chain_id="H", light_chain_id="L")
+    flags = pd.read_csv(csv_path).set_index("pdb_id")["HL_contact_flag"]
+    assert flags.to_dict() == {
+        "model_1": "ok",
+        "model_1-2": "low_HL_contacts",
+        "model_10": "low_HL_contacts",
+    }
+
+
 # ---------------------------------------------------------------------------
 # ca_coords
 # ---------------------------------------------------------------------------
