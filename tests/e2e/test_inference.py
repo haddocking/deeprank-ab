@@ -68,6 +68,11 @@ def test_run_predictions_scores_a_list_of_models(tmp_path, monkeypatch):
     cwd = tmp_path / "cwd"
     cwd.mkdir()
     monkeypatch.chdir(cwd)
+    # the ESM-2 weights go to the current directory unless set (#46)
+    monkeypatch.setenv("WEIGHT_PATH", str(tmp_path / "esm2_t33_650M_UR50D.pt"))
+    monkeypatch.setenv(
+        "REG_WEIGHT_PATH", str(tmp_path / "esm2_t33_650M_UR50D-contact-regression.pt")
+    )
 
     csv = run_predictions([TEST_PDB, second], num_cores=2, output_dir=tmp_path / "out")
 

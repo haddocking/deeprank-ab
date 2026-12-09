@@ -96,6 +96,17 @@ def test_run_predictions_rejects_input_files_with_the_same_name():
         run_predictions(["a/model.pdb", "b/model.pdb"])
 
 
+def test_run_predictions_rejects_an_empty_list():
+    with pytest.raises(ValueError, match="No input"):
+        run_predictions([])
+
+
+def test_run_predictions_rejects_a_non_empty_output_dir(tmp_path):
+    (tmp_path / "earlier_run.csv").write_text("")
+    with pytest.raises(ValueError, match="not empty"):
+        run_predictions(["model.pdb"], output_dir=tmp_path)
+
+
 def test_available_cores_uses_cores_given_to_the_job(monkeypatch):
     # e.g. taskset -c 0,1 on a 96-core node
     monkeypatch.setattr("deeprank_ab.main.os.sched_getaffinity", lambda pid: {0, 1}, raising=False)

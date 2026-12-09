@@ -133,7 +133,8 @@ csv = run_predictions(["model_1.pdb", "model_2.pdb"], num_cores=4, output_dir="d
 ```
 
 The files must have different names. The chains are detected on the first model and used for all.
-Without `output_dir`, the run is written to the current directory, as by `deeprank-ab-predict`.
+`output_dir` must not exist or be empty; without it, the run is written to the current directory,
+as by `deeprank-ab-predict`.
 
 ## Pipeline
 

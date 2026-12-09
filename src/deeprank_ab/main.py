@@ -1256,6 +1256,8 @@ def main():
     )
 
     args = parser.parse_args()
+    if args.num_cores < 1:
+        parser.error("--num_cores must be at least 1")
     try:
         run_predictions(
             [args.pdb_file],
@@ -1278,18 +1280,24 @@ def run_predictions(
     output_dir: Optional[Path] = None,
 ) -> Path:
     """Predict the DockQ of the models in pdb_files (each a single model or an
-    ensemble) and return the path of the predictions CSV.
+    ensemble) and return the absolute path of the predictions CSV.
 
-    Chains not given are detected with ANARCI on the first model. Without
-    output_dir, the run is written to `<first file>-deeprank_ab_pred_<chains>`
-    in the current directory, as by the command line.
+    Chains not given are detected with ANARCI on the first model. The run is
+    written to output_dir, which must not exist or be empty; without it, to
+    `<first file>-deeprank_ab_pred_<chains>` in the current directory, as by
+    the command line.
     """
     if num_cores < 1:
-        raise ValueError("--num_cores must be at least 1")
+        raise ValueError("num_cores must be at least 1")
 
     pdb_files = [Path(p) for p in pdb_files]
+    if not pdb_files:
+        raise ValueError("No input PDB files.")
     if len({p.stem for p in pdb_files}) != len(pdb_files):
         raise ValueError("Input PDB files must have unique names.")
+    # leftovers of an earlier run would be scored again
+    if output_dir is not None and Path(output_dir).exists() and any(Path(output_dir).iterdir()):
+        raise ValueError(f"Output directory {output_dir} is not empty.")
 
     manual_heavy = _norm_chain(heavy_chain_id)
     manual_light = _norm_chain(light_chain_id)
@@ -1314,8 +1322,7 @@ def run_predictions(
     pdb_models = []
     for pdb_file in pdb_files:
         copied = work / pdb_file.name
-        if copied.resolve() != pdb_file.resolve():
-            shutil.copy(pdb_file, copied)
+        shutil.copy(pdb_file, copied)
         models = split_input_pdb(copied, split_dir)
         if not models:
             raise RuntimeError(f"No models were produced from {copied}")
