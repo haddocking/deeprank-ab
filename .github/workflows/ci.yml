@@ -128,6 +128,33 @@ jobs:
           print('package OK')
           "
 
+  # ruff format on the Python files a pull request changes, as in haddock3;
+  # the vendored ANARCI is not checked
+  format:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+
+      - uses: tj-actions/changed-files@24d32ffd492484c1d75e0c0b894501ddb9d30d62 # v47
+        id: changed-files
+        with:
+          files: |
+            **/*.py
+          files_ignore: |
+            src/deeprank_ab/tools/ANARCI/**
+
+      - name: Check formatting of the changed files
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: uvx ruff format --check --diff ${{ steps.changed-files.outputs.all_changed_files }}
+
   docker-build:
     needs: [changes]
     if: needs.changes.outputs.code == 'true'
@@ -157,12 +184,12 @@ jobs:
     # One check summarising all jobs, also when they were skipped because the
     # pull request changes only *.md files.
     if: always()
-    needs: [changes, test, package, docker-build]
+    needs: [changes, test, package, format, docker-build]
     runs-on: ubuntu-latest
     steps:
       - name: all jobs passed
         run: |
-          echo 'test: ${{ needs.test.result }}, package: ${{ needs.package.result }}, docker-build: ${{ needs.docker-build.result }}'
+          echo 'test: ${{ needs.test.result }}, package: ${{ needs.package.result }}, format: ${{ needs.format.result }}, docker-build: ${{ needs.docker-build.result }}'
           test '${{ needs.changes.result }}' = success
           if [ '${{ needs.changes.outputs.code }}' = false ]; then
             echo 'The pull request changes only *.md files.'
@@ -170,4 +197,5 @@ jobs:
           fi
           test '${{ needs.test.result }}' = success
           test '${{ needs.package.result }}' = success
+          test '${{ needs.format.result }}' = success
           test '${{ needs.docker-build.result }}' = success

@@ -54,6 +54,11 @@ and `--gpus all` to actually exercise the GPU path — CI can only build-check i
   publishing (no stored token). Requires the trusted publisher to be registered on PyPI first
   (repo + workflow filename + environment name) before the first release.
 
+The `format` job of `ci.yml` checks that the Python files a pull request changes are formatted
+with `ruff format` (as in haddock3; the vendored ANARCI is not checked). Before pushing, run
+`uvx ruff format <changed files>`. Most files are not formatted yet, so the first change to a file
+reformats all of it: keep that in its own commit.
+
 A pull request that changes only `*.md` files skips the tests and the Docker builds and pushes;
 the `ci-passed` check of `ci.yml` then still reports success.
 
