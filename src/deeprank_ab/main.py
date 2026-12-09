@@ -1214,7 +1214,6 @@ def parse_output(
 # ===============================================================
 # MAIN PIPELINE
 # ===============================================================
-# TODO: function too complex, refactor
 def main():
     parser = argparse.ArgumentParser(
         description=(
@@ -1259,21 +1258,62 @@ def main():
     args = parser.parse_args()
     if args.num_cores < 1:
         parser.error("--num_cores must be at least 1")
+    try:
+        run_predictions(
+            [args.pdb_file],
+            heavy_chain_id=args.heavy_chain_id,
+            light_chain_id=args.light_chain_id,
+            antigen_chain_id=args.antigen_chain_id,
+            num_cores=args.num_cores,
+        )
+    except ValueError as e:
+        parser.error(str(e))
 
-    pdb_file = Path(args.pdb_file)
 
-    manual_heavy = _norm_chain(args.heavy_chain_id)
-    manual_light = _norm_chain(args.light_chain_id)
-    manual_antigen = _norm_chain(args.antigen_chain_id)
+# TODO: function too complex, refactor
+def run_predictions(
+    pdb_files: List,
+    heavy_chain_id: Optional[str] = None,
+    light_chain_id: Optional[str] = None,
+    antigen_chain_id: Optional[str] = None,
+    num_cores: int = 1,
+    output_dir: Optional[Path] = None,
+) -> Path:
+    """Predict the DockQ of the models in pdb_files (each a single model or an
+    ensemble) and return the absolute path of the predictions CSV.
+
+    Chains not given are detected with ANARCI on the first model. The run is
+    written to output_dir, which must not exist or be empty; without it, to
+    `<first file>-deeprank_ab_pred_<chains>` in the current directory, as by
+    the command line.
+    """
+    if num_cores < 1:
+        raise ValueError("num_cores must be at least 1")
+
+    pdb_files = [Path(p) for p in pdb_files]
+    if not pdb_files:
+        raise ValueError("No input PDB files.")
+    if len({p.stem for p in pdb_files}) != len(pdb_files):
+        raise ValueError("Input PDB files must have unique names.")
+    if output_dir is not None:
+        output_dir = Path(output_dir).resolve()
+        # leftovers of an earlier run would be scored again
+        if output_dir.exists() and any(output_dir.iterdir()):
+            raise ValueError(f"Output directory {output_dir} is not empty.")
+
+    manual_heavy = _norm_chain(heavy_chain_id)
+    manual_light = _norm_chain(light_chain_id)
+    manual_antigen = _norm_chain(antigen_chain_id)
 
     # ============================================================
     # 1. Workspace setup
     # ============================================================
-    tmp_identificator = pdb_file.stem
-    work = setup_workspace(tmp_identificator)
-
-    copied = work / pdb_file.name
-    shutil.copy(pdb_file, copied)
+    if output_dir is None:
+        work = setup_workspace(pdb_files[0].stem)
+    else:
+        work = output_dir
+        work.mkdir(parents=True, exist_ok=True)
+        log.info(f"Workspace → {work}")
 
     # ============================================================
     # 2. Split ensemble into individual model PDBs
@@ -1281,10 +1321,17 @@ def main():
     split_dir = work / "original_models"
     split_dir.mkdir(exist_ok=True)
 
-    pdb_models = split_input_pdb(copied, split_dir)
+    pdb_models = []
+    for pdb_file in pdb_files:
+        copied = work / pdb_file.name
+        shutil.copy(pdb_file, copied)
+        models = split_input_pdb(copied, split_dir)
+        if not models:
+            raise RuntimeError(f"No models were produced from {copied}")
+        pdb_models += models
 
-    if not pdb_models:
-        raise RuntimeError(f"No models were produced from {copied}")
+    if len({p.name for p in pdb_models}) != len(pdb_models):
+        raise ValueError("The models of the input PDB files must have unique names.")
 
     for pdb in pdb_models:
         remove_non_amino_acids(pdb)
@@ -1307,7 +1354,7 @@ def main():
         if manual_heavy:
             HID = manual_heavy
 
-        if args.light_chain_id is not None:
+        if light_chain_id is not None:
             LID = manual_light
 
         if manual_antigen:
@@ -1362,15 +1409,15 @@ def main():
     log.info(f"Chains after merge -> H={HID}, L={LID}, Ag={AID}")
 
     # ============================================================
-    # 5. Rename workspace
+    # 5. Rename workspace (command line only)
     # ============================================================
     lid_tag = LID if LID else "nb"
 
-    identificator = f"{pdb_file.stem}-deeprank_ab_pred_{HID}{lid_tag}_{AID}"
+    identificator = f"{pdb_files[0].stem}-deeprank_ab_pred_{HID}{lid_tag}_{AID}"
 
     final_work = Path.cwd() / identificator
 
-    if final_work != work:
+    if output_dir is None and final_work != work:
         work.rename(final_work)
         work = final_work
 
@@ -1380,7 +1427,7 @@ def main():
 
     log.info(f"Workspace -> {work}")
 
-    cores = min(args.num_cores, MAX_cores, available_cores())
+    cores = min(num_cores, MAX_cores, available_cores())
 
     processed_dir = work / "processed"
     processed_dir.mkdir(exist_ok=True)
@@ -1494,6 +1541,8 @@ def main():
         vdw_clash_results=vdw_clash_results,
         model_ids=[p.stem for p in pdbs_for_graph],
     )
+
+    return Path(csv_out)
 
 
 if __name__ == "__main__":

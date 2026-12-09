@@ -25,6 +25,7 @@ from deeprank_ab.main import (
     main,
     parse_output,
     remove_non_amino_acids,
+    run_predictions,
     three_to_one,
 )
 
@@ -88,6 +89,22 @@ def test_num_cores_below_one_is_rejected(monkeypatch):
     monkeypatch.setattr("sys.argv", ["deeprank-ab-predict", "model.pdb", "--num_cores", "0"])
     with pytest.raises(SystemExit):
         main()
+
+
+def test_run_predictions_rejects_input_files_with_the_same_name():
+    with pytest.raises(ValueError, match="unique names"):
+        run_predictions(["a/model.pdb", "b/model.pdb"])
+
+
+def test_run_predictions_rejects_an_empty_list():
+    with pytest.raises(ValueError, match="No input"):
+        run_predictions([])
+
+
+def test_run_predictions_rejects_a_non_empty_output_dir(tmp_path):
+    (tmp_path / "earlier_run.csv").write_text("")
+    with pytest.raises(ValueError, match="not empty"):
+        run_predictions(["model.pdb"], output_dir=tmp_path)
 
 
 def test_available_cores_uses_cores_given_to_the_job(monkeypatch):
