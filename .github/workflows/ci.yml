@@ -82,6 +82,52 @@ jobs:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
           coverage-reports: ./coverage.xml
 
+  # Build the package and check the installed wheel, outside the source tree:
+  # the tests above run from the source (`uv sync`).
+  package:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          python-version: "3.10"
+
+      - name: Build and check the package
+        run: |
+          uv build
+          uvx twine check dist/*
+
+      # CPU-only torch to avoid pulling ~2GB of unused CUDA libs
+      - name: Install the wheel in a fresh environment
+        run: |
+          uv venv "$RUNNER_TEMP/wheel-env"
+          uv pip install --python "$RUNNER_TEMP/wheel-env" torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python "$RUNNER_TEMP/wheel-env" dist/*.whl
+
+      - name: Check the installed package
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheel-env/bin/deeprank-ab-predict --help
+          wheel-env/bin/python -I -c "
+          import os
+          from deeprank_ab.main import MODEL_PATH, VDW_BOUNDS_PATH
+          from deeprank_ab.tools.annotate import hmmscan_path
+          from deeprank_ab.tools.ANARCI.anarci.anarci import HMM_path
+          from deeprank_ab.tools.VoroArea import VoronotaAreas
+          for f in (MODEL_PATH, VDW_BOUNDS_PATH, os.path.join(HMM_path, 'ALL.hmm')):
+              assert os.path.isfile(f), f
+          for f in (hmmscan_path / 'hmmscan', VoronotaAreas.get_voronota_executable()):
+              assert os.access(f, os.X_OK), f
+          print('package OK')
+          "
+
   docker-build:
     needs: [changes]
     if: needs.changes.outputs.code == 'true'
@@ -111,16 +157,17 @@ jobs:
     # One check summarising all jobs, also when they were skipped because the
     # pull request changes only *.md files.
     if: always()
-    needs: [changes, test, docker-build]
+    needs: [changes, test, package, docker-build]
     runs-on: ubuntu-latest
     steps:
       - name: all jobs passed
         run: |
-          echo 'test: ${{ needs.test.result }}, docker-build: ${{ needs.docker-build.result }}'
+          echo 'test: ${{ needs.test.result }}, package: ${{ needs.package.result }}, docker-build: ${{ needs.docker-build.result }}'
           test '${{ needs.changes.result }}' = success
           if [ '${{ needs.changes.outputs.code }}' = false ]; then
             echo 'The pull request changes only *.md files.'
             exit 0
           fi
           test '${{ needs.test.result }}' = success
+          test '${{ needs.package.result }}' = success
           test '${{ needs.docker-build.result }}' = success
