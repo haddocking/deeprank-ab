@@ -6,6 +6,8 @@ like a real bug (dead code path / missing method) rather than something to
 test around -- flagged for the user, not covered here.
 """
 
+import os
+
 from deeprank_ab.tools.VoroArea import VoronotaAreas
 
 
@@ -63,3 +65,4 @@ def test_load_balls_empty_input():
 def test_get_voronota_executable_path():
     exe = VoronotaAreas.get_voronota_executable()
     assert exe.endswith("deeprank_ab/tools/voronota/voronota")
+    assert os.path.isfile(exe) and os.access(exe, os.X_OK)
