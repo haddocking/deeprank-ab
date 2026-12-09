@@ -49,3 +49,8 @@ improve it, do not assume it is already optimal.
 - Python 3.10 to 3.14 are supported
 - Never create or push tags or releases unless explicitly asked: a release
   publishes the Docker images on GHCR and the package on PyPI.
+- Format the Python files you change with `uvx ruff format <files>` before
+  committing: CI (`format` job) checks every changed `*.py` file. Do not
+  reformat files you do not change; when a change touches a file that is not
+  formatted yet, put the reformatting in its own commit.
+
