@@ -56,9 +56,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # `freesasa` builds a C extension from source if no matching wheel exists
+      # `freesasa` builds a C extension from source if no matching wheel exists.
+      # The runner images have a compiler; install one only if missing (some
+      # images have no Ubuntu apt sources, so apt-get would fail, #56)
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential
+        run: command -v gcc >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential)
 
       - name: Install dependencies
         run: uv sync --extra dev
