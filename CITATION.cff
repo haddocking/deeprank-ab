@@ -3,6 +3,10 @@ title: DeepRank-Ab
 message: >-
   If you use this software, please cite the publication below.
 type: software
+identifiers:
+  - description: All versions of the software (Zenodo concept DOI)
+    type: doi
+    value: 10.5281/zenodo.24979605
 authors:
   - given-names: Xiaotong
     family-names: Xu
