@@ -1,12 +1,15 @@
-## Unreleased
+## v1.2.0
 
+- Documentation: Added the logo and the Zenodo DOI to the README (Issues #52, #40).
 - Models whose heavy and light chains are merged into one chain (as in HADDOCK) are split into heavy and light
   before scoring (Issue #50).
 - HL_contact_flag is computed on the model itself; models whose names start with another model's name (e.g. model_1 and model_10) can no longer get each other's flag (Issue #47).
-- Outside Docker, the ESM-2 weights are downloaded once to the torch hub cache 
+- Outside Docker, the ESM-2 weights are downloaded once to the torch hub cache
   (~/.cache/torch/hub/checkpoints) instead of into the current directory (Issue #46).
 - New run_predictions() function to score a list of PDB files from Python (e.g. haddock3); the command line is unchanged (Issue #31).
-- The code is installed as one `deeprank_ab` package instead of the top-level `src` and `scripts` packages; the `deeprank-ab-predict` command is unchanged (Issue #30).
+- The code is installed as one `deeprank_ab` package instead of the top-level `src` and `scripts` packages;
+  the `deeprank-ab-predict` command is unchanged; code that imported from scripts.inference or src.* must now
+  import from deeprank_ab (e.g. deeprank_ab.main) (Issue #30).
 
 ## v1.1.0
 
