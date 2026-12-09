@@ -344,7 +344,7 @@ class AtomGraph(Graph):
 
 
 
-        from tools.contacts_dr2 import add_residue_contacts_atomgraph
+        from .tools.contacts_dr2 import add_residue_contacts_atomgraph
         add_residue_contacts_atomgraph(self, db)
     
 
