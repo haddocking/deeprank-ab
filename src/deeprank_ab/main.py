@@ -733,10 +733,14 @@ def fetch_weights() -> str:
         ),
     ]
 
+    # default: the torch hub cache, where fair-esm (and deeprank-gnn-esm) keep them
+    cache_dir = Path(torch.hub.get_dir()) / "checkpoints"
+
     resolved = {}
     for env_var, fname, url, checksum in models:
-        path = os.getenv(env_var) or fname
+        path = os.getenv(env_var) or str(cache_dir / fname)
         if not os.path.exists(path):
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
             download_weights(url, path)
 
         if calculate_checksum(path) != checksum:

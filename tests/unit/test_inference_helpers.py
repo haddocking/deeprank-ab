@@ -1,6 +1,7 @@
 """Unit tests for pure/near-pure helpers in deeprank_ab/main.py."""
 
 import json
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -12,6 +13,7 @@ from Bio.PDB.Residue import Residue
 from Bio.PDB.Structure import Structure
 
 from deeprank_ab.main import (
+    EXPECTED_CHECKSUMS,
     _free_chain_id,
     _norm_chain,
     _read_fasta_sequences,
@@ -19,6 +21,7 @@ from deeprank_ab.main import (
     ca_coords,
     clamp_cores,
     correct_json,
+    fetch_weights,
     flag_low_contacts,
     get_chain_sequence,
     hdf5_to_csv,
@@ -105,6 +108,22 @@ def test_run_predictions_rejects_a_non_empty_output_dir(tmp_path):
     (tmp_path / "earlier_run.csv").write_text("")
     with pytest.raises(ValueError, match="not empty"):
         run_predictions(["model.pdb"], output_dir=tmp_path)
+
+
+def test_fetch_weights_defaults_to_the_torch_hub_cache(tmp_path, monkeypatch):
+    # without WEIGHT_PATH/REG_WEIGHT_PATH (pip install), not the current directory (#46)
+    for var in ("WEIGHT_PATH", "REG_WEIGHT_PATH"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr("torch.hub.get_dir", lambda: str(tmp_path))
+    downloaded = []
+    monkeypatch.setattr(
+        "deeprank_ab.main.download_weights", lambda url, dest: downloaded.append(dest)
+    )
+    checksums = iter(EXPECTED_CHECKSUMS)
+    monkeypatch.setattr("deeprank_ab.main.calculate_checksum", lambda path: next(checksums))
+
+    assert fetch_weights() == str(tmp_path / "checkpoints" / "esm2_t33_650M_UR50D.pt")
+    assert [Path(d).parent for d in downloaded] == [tmp_path / "checkpoints"] * 2
 
 
 def test_available_cores_uses_cores_given_to_the_job(monkeypatch):
