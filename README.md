@@ -1,5 +1,9 @@
 # DeepRank-Ab
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/haddocking/deeprank-ab/main/logo/deeprankab-logo.png" alt="DeepRank-Ab logo" width="320">
+</p>
+
 DeepRank-Ab is a geometric deep learning scoring function for ranking antibody-antigen docking
 models and predicting DockQ scores. Given a raw PDB, it runs chain detection, feature generation
 (ESM-2 embeddings, CDR annotation, atom-level graphs), and EGNN inference to produce a predicted

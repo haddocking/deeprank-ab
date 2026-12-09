@@ -66,6 +66,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/deeprank_ab"]
 
+[tool.hatch.build.targets.sdist]
+exclude = ["logo"]
+
 [tool.coverage.run]
 source = ["deeprank_ab"]
 omit = ["tests/*", "*/deeprank_ab/tools/ANARCI/*"]
