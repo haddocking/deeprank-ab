@@ -1295,9 +1295,11 @@ def run_predictions(
         raise ValueError("No input PDB files.")
     if len({p.stem for p in pdb_files}) != len(pdb_files):
         raise ValueError("Input PDB files must have unique names.")
-    # leftovers of an earlier run would be scored again
-    if output_dir is not None and Path(output_dir).exists() and any(Path(output_dir).iterdir()):
-        raise ValueError(f"Output directory {output_dir} is not empty.")
+    if output_dir is not None:
+        output_dir = Path(output_dir).resolve()
+        # leftovers of an earlier run would be scored again
+        if output_dir.exists() and any(output_dir.iterdir()):
+            raise ValueError(f"Output directory {output_dir} is not empty.")
 
     manual_heavy = _norm_chain(heavy_chain_id)
     manual_light = _norm_chain(light_chain_id)
@@ -1309,7 +1311,7 @@ def run_predictions(
     if output_dir is None:
         work = setup_workspace(pdb_files[0].stem)
     else:
-        work = Path(output_dir).resolve()
+        work = output_dir
         work.mkdir(parents=True, exist_ok=True)
         log.info(f"Workspace → {work}")
 
