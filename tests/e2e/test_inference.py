@@ -77,3 +77,25 @@ def test_run_predictions_scores_a_list_of_models(tmp_path, monkeypatch):
     assert df["predicted_dockq"].tolist() == pytest.approx([0.797, 0.797], abs=0.05)
     # nothing is written to the current directory, not even the ESM-2 weights (#46)
     assert list(cwd.iterdir()) == []
+
+
+@pytest.mark.e2e
+def test_merged_heavy_and_light_chain_scores_as_two_chains(tmp_path):
+    # haddock3 style (pdb_merge | pdb_reres -1 | pdb_chain -A): H then L as one
+    # chain A numbered continuously, antigen as B (#50); made from the example
+    atoms = [line for line in TEST_PDB.read_text().splitlines() if line.startswith("ATOM")]
+    merged, prev, n = [], None, 0
+    for line in [a for a in atoms if a[21] == "H"] + [a for a in atoms if a[21] == "L"]:
+        if line[22:27] != prev:
+            n, prev = n + 1, line[22:27]
+        merged.append(f"{line[:21]}A{n:>4} {line[27:]}")
+    merged += [a[:21] + "B" + a[22:] for a in atoms if a[21] == "A"]
+    pdb = tmp_path / "merged.pdb"
+    pdb.write_text("\n".join(merged + ["END"]) + "\n")
+
+    from deeprank_ab.main import run_predictions
+
+    df = pd.read_csv(run_predictions([pdb], num_cores=2, output_dir=tmp_path / "out"))
+    # same as the two-chain example (0.7973); run as a nanobody it gave 0.879
+    assert df.loc[0, "predicted_dockq"] == pytest.approx(0.797, abs=0.01)
+    assert df.loc[0, "HL_contact_flag"] == "ok"
