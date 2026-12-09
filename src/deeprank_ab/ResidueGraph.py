@@ -6,10 +6,10 @@ from time import time
 import networkx as nx
 from pdb2sql import interface
 
-from tools import BioWrappers, BSA
-from Graph import Graph
-from tools.edge_orientation import compute_edge_orientation
-from tools.VoroArea import VoronotaAreas 
+from .tools import BioWrappers, BSA
+from .Graph import Graph
+from .tools.edge_orientation import compute_edge_orientation
+from .tools.VoroArea import VoronotaAreas 
 
 
 
@@ -284,7 +284,7 @@ class ResidueGraph(Graph):
 
         # optional residue-level contact features
         if self.contact_features:
-            from tools.contacts_dr2_res import add_residue_contacts
+            from .tools.contacts_dr2_res import add_residue_contacts
             add_residue_contacts(self, db)
 
     def get_internal_edges(self, db):

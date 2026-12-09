@@ -1,5 +1,5 @@
 """
-End-to-end test for the inference pipeline (scripts/inference.py).
+End-to-end test for the inference pipeline (deeprank_ab/main.py).
 
 Runs the pipeline against example/test.pdb and checks the prediction CSV's
 columns and exact regression value. Meant to run inside the Docker image
@@ -21,7 +21,7 @@ TEST_PDB = REPO_ROOT / "example" / "test.pdb"
 @pytest.mark.e2e
 def test_inference_smoke(tmp_path):
     result = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "inference.py"), str(TEST_PDB)],
+        [sys.executable, "-m", "deeprank_ab.main", str(TEST_PDB)],
         cwd=tmp_path,
         capture_output=True,
         text=True,

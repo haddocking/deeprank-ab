@@ -31,11 +31,11 @@ and the prediction runs on the CPU. Check the highest CUDA version your driver s
 
 
 > [!IMPORTANT]
-> [ANARCI](https://github.com/oxpig/ANARCI) is vendored at `src/tools/ANARCI/anarci/`, not a pip
+> [ANARCI](https://github.com/oxpig/ANARCI) is vendored at `src/deeprank_ab/tools/ANARCI/anarci/`, not a pip
 > dependency — its own install process doesn't work with modern Python packaging tools, so we
 > ship a pre-built copy (package + germline database) instead.
 >
-> Distributed under ANARCI's original BSD-3-Clause license (`src/tools/ANARCI/anarci/LICENCE`,
+> Distributed under ANARCI's original BSD-3-Clause license (`src/deeprank_ab/tools/ANARCI/anarci/LICENCE`,
 > © 2019 Charlotte Deane, James Dunbar, Alexsandr Kovaltsuk, Claire Marks). Since it's a
 > snapshot, it won't pick up upstream ANARCI updates automatically.
 

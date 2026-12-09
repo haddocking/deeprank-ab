@@ -16,7 +16,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.nn import GlobalAttention, max_pool_x
 from torch_geometric.utils import dropout_adj, scatter
-from tools.community_pooling import get_preloaded_cluster, community_pooling
+from .tools.community_pooling import get_preloaded_cluster, community_pooling
 
 #ignore warnings
 import warnings

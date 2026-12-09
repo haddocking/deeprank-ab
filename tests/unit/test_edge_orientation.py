@@ -1,8 +1,8 @@
-"""Unit tests for pure math helpers in src/tools/edge_orientation.py (CPU tensors only)."""
+"""Unit tests for pure math helpers in deeprank_ab/tools/edge_orientation.py (CPU tensors only)."""
 
 import torch
 
-from src.tools.edge_orientation import (
+from deeprank_ab.tools.edge_orientation import (
     compute_edge_orientation,
     construct_3d_basis,
     normalize_vector,

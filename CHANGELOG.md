@@ -1,3 +1,7 @@
+## Unreleased
+
+- The code is installed as one `deeprank_ab` package instead of the top-level `src` and `scripts` packages; the `deeprank-ab-predict` command is unchanged (Issue #30).
+
 ## v1.1.0
 
 - New `--num_cores` option; the prediction step no longer starts 96 worker processes but uses the available cores, at most `--num_cores` (Issue #29).

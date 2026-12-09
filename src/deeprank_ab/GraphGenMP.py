@@ -14,8 +14,6 @@ from Bio import BiopythonWarning
 
 warnings.filterwarnings("ignore", category=BiopythonWarning)
 
-import sys, os
-sys.path.append(os.path.dirname(__file__))
 
 
 """
@@ -234,7 +232,7 @@ class GraphHDF5(object):
 
         try:
             if self.graph_type == 'residue':
-                from ResidueGraph import ResidueGraph
+                from .ResidueGraph import ResidueGraph
                 g = ResidueGraph(
                     pdb=name,
                     biopython=biopython,
@@ -244,7 +242,7 @@ class GraphHDF5(object):
                     antigen_chainid=chain_id
                 )
             elif self.graph_type == 'atom':
-                from AtomGraph import AtomGraph
+                from .AtomGraph import AtomGraph
                 g = AtomGraph(
                     pdb=name,
                     antigen_chainid=chain_id,
@@ -268,7 +266,7 @@ class GraphHDF5(object):
         """Build one graph and return it."""
         try:
             if self.graph_type == 'residue':
-                from ResidueGraph import ResidueGraph
+                from .ResidueGraph import ResidueGraph
                 g = ResidueGraph(
                     pdb=name,
                     biopython=biopython,
@@ -279,7 +277,7 @@ class GraphHDF5(object):
                 )
 
             elif self.graph_type == 'atom':
-                from AtomGraph import AtomGraph
+                from .AtomGraph import AtomGraph
                 g = AtomGraph(
                     pdb=name,
                     antigen_chainid=antigen_chainid,

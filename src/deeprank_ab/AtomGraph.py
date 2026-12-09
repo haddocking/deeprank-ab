@@ -1,12 +1,12 @@
 import networkx as nx
 from pdb2sql import interface
-from tools.edge_orientation import compute_edge_orientation
-from tools.VoroArea import VoronotaAreas
+from .tools.edge_orientation import compute_edge_orientation
+from .tools.VoroArea import VoronotaAreas
 
 import numpy as np
 import os
-from Graph import Graph
-from tools import BSA
+from .Graph import Graph
+from .tools import BSA
 import torch
 
 class AtomGraph(Graph):
@@ -344,7 +344,7 @@ class AtomGraph(Graph):
 
 
 
-        from tools.contacts_dr2 import add_residue_contacts_atomgraph
+        from .tools.contacts_dr2 import add_residue_contacts_atomgraph
         add_residue_contacts_atomgraph(self, db)
     
 

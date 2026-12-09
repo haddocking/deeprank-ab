@@ -1,5 +1,4 @@
 import json
-import sys
 import warnings
 from pathlib import Path
 from multiprocessing import Pool
@@ -13,8 +12,7 @@ hmmscan_path = BASE / "ANARCI"
 
 # vendored anarci package (its setup.py is incompatible with modern pip/wheel builds);
 # ships its own germline HMM database under anarci/dat/
-sys.path.insert(0, str(hmmscan_path))
-from anarci import anarci
+from .ANARCI.anarci import anarci
 
 
 # residue code map (includes MSE -> M)

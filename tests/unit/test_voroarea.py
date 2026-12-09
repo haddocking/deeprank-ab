@@ -1,4 +1,4 @@
-"""Unit tests for pure parsing helpers in src/tools/VoroArea.py.
+"""Unit tests for pure parsing helpers in deeprank_ab/tools/VoroArea.py.
 
 Note: `VoronotaAreas.get_contact_areas` calls `self.get_atom_key`, which is not
 defined anywhere in the class (no such method/staticmethod exists). This looks
@@ -6,7 +6,9 @@ like a real bug (dead code path / missing method) rather than something to
 test around -- flagged for the user, not covered here.
 """
 
-from src.tools.VoroArea import VoronotaAreas
+import os
+
+from deeprank_ab.tools.VoroArea import VoronotaAreas
 
 
 # ---------------------------------------------------------------------------
@@ -62,4 +64,5 @@ def test_load_balls_empty_input():
 
 def test_get_voronota_executable_path():
     exe = VoronotaAreas.get_voronota_executable()
-    assert exe.endswith("src/tools/voronota/voronota")
+    assert exe.endswith("deeprank_ab/tools/voronota/voronota")
+    assert os.path.isfile(exe) and os.access(exe, os.X_OK)

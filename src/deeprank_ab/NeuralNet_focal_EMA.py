@@ -19,9 +19,9 @@ import inspect
 import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.loader import DataLoader
-from tools.FocalLoss import BMCLoss
-from DataSet import HDF5DataSet, DivideDataSet, PreCluster
-from Metrics import Metrics
+from .tools.FocalLoss import BMCLoss
+from .DataSet import HDF5DataSet, DivideDataSet, PreCluster
+from .Metrics import Metrics
 from torch.optim.lr_scheduler import StepLR, ReduceLROnPlateau
 from copy import deepcopy
 
