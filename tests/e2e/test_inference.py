@@ -7,7 +7,6 @@ columns and exact regression value. Meant to run inside the Docker image
 voronota, freesasa...) are installed.
 """
 
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -69,14 +68,6 @@ def test_run_predictions_scores_a_list_of_models(tmp_path, monkeypatch):
     cwd = tmp_path / "cwd"
     cwd.mkdir()
     monkeypatch.chdir(cwd)
-    # the ESM-2 weights go to the current directory unless set (#46);
-    # keep them where they are when set (e.g. /cache in the Docker image)
-    for var, name in (
-        ("WEIGHT_PATH", "esm2_t33_650M_UR50D.pt"),
-        ("REG_WEIGHT_PATH", "esm2_t33_650M_UR50D-contact-regression.pt"),
-    ):
-        if var not in os.environ:
-            monkeypatch.setenv(var, str(tmp_path / name))
 
     csv = run_predictions([TEST_PDB, second], num_cores=2, output_dir=tmp_path / "out")
 
@@ -84,5 +75,5 @@ def test_run_predictions_scores_a_list_of_models(tmp_path, monkeypatch):
     df = pd.read_csv(csv)
     assert sorted(df["pdb_id"]) == ["test", "test2"]
     assert df["predicted_dockq"].tolist() == pytest.approx([0.797, 0.797], abs=0.05)
-    # nothing is written to the current directory
+    # nothing is written to the current directory, not even the ESM-2 weights (#46)
     assert list(cwd.iterdir()) == []

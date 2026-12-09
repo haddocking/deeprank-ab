@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Outside Docker, the ESM-2 weights are downloaded once to the torch hub cache 
+  (~/.cache/torch/hub/checkpoints) instead of into the current directory (Issue #46).
 - New run_predictions() function to score a list of PDB files from Python (e.g. haddock3); the command line is unchanged (Issue #31).
 - The code is installed as one `deeprank_ab` package instead of the top-level `src` and `scripts` packages; the `deeprank-ab-predict` command is unchanged (Issue #30).
 

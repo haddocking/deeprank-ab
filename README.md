@@ -29,6 +29,12 @@ and the prediction runs on the CPU. Check the highest CUDA version your driver s
 `nvidia-smi` and install a matching torch build first, e.g. for CUDA 12.8:
 `pip install torch --index-url https://download.pytorch.org/whl/cu128`.
 
+The first run downloads the ESM-2 weights (~2.5GB) to the torch hub cache
+(`~/.cache/torch/hub/checkpoints`, or `$TORCH_HOME/hub/checkpoints`), shared with fair-esm and
+deeprank-gnn-esm, and reuses them after. To keep them elsewhere, set `WEIGHT_PATH` and
+`REG_WEIGHT_PATH` to the two files (`esm2_t33_650M_UR50D.pt` and
+`esm2_t33_650M_UR50D-contact-regression.pt`, in the same folder).
+
 
 > [!IMPORTANT]
 > [ANARCI](https://github.com/oxpig/ANARCI) is vendored at `src/deeprank_ab/tools/ANARCI/anarci/`, not a pip
