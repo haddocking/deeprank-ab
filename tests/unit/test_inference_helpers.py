@@ -105,17 +105,18 @@ def test_num_cores_below_one_is_rejected(monkeypatch):
         main()
 
 
-def test_command_line_scores_all_input_files(monkeypatch):
+@pytest.mark.parametrize("files", [["m1.pdb"], ["m1.pdb", "m2.pdb"]])
+def test_command_line_scores_all_input_files(monkeypatch, files):
     calls = []
     monkeypatch.setattr(
         "deeprank_ab.main.run_predictions",
         lambda files, **kw: calls.append((files, kw)),
     )
     monkeypatch.setattr(
-        "sys.argv", ["deeprank-ab-predict", "m1.pdb", "m2.pdb", "--heavy_chain_id", "H"]
+        "sys.argv", ["deeprank-ab-predict", *files, "--heavy_chain_id", "H"]
     )
     main()
-    assert calls[0][0] == ["m1.pdb", "m2.pdb"]
+    assert calls[0][0] == files
     assert calls[0][1]["heavy_chain_id"] == "H"
 
 
