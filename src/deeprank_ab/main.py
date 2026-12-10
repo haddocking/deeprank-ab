@@ -280,7 +280,9 @@ def check_vdw_clashes(
 # ===============================================================
 # CHAIN AUTO-DETECTION
 # ===============================================================
-@functools.lru_cache(maxsize=None)  # detection and split_hl_chain ask for the same chain
+@functools.lru_cache(
+    maxsize=None
+)  # detection and split_hl_chain ask for the same chain
 def anarci_domains(seq: str) -> List[Tuple[str, int]]:
     """Antibody variable domains found by ANARCI in seq, in sequence order, as
     (chain type H/K/L, index of the first residue of the domain in seq)."""
@@ -1279,7 +1281,14 @@ def main():
         )
     )
 
-    parser.add_argument("pdb_file", help="Input PDB file (single model or ensemble)")
+    parser.add_argument(
+        "pdb_files",
+        nargs="+",
+        help=(
+            "Input PDB file(s), each a single model or an ensemble, "
+            "all of the same complex (the chains are detected on the first model)"
+        ),
+    )
 
     parser.add_argument(
         "--heavy_chain_id",
@@ -1317,7 +1326,7 @@ def main():
         parser.error("--num_cores must be at least 1")
     try:
         run_predictions(
-            [args.pdb_file],
+            args.pdb_files,
             heavy_chain_id=args.heavy_chain_id,
             light_chain_id=args.light_chain_id,
             antigen_chain_id=args.antigen_chain_id,
@@ -1607,4 +1616,3 @@ def run_predictions(
 
 if __name__ == "__main__":
     main()
-

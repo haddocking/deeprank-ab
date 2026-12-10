@@ -1,3 +1,8 @@
+## Unreleased
+
+- `deeprank-ab-predict` accepts several PDB files of the same complex and scores them in one run (the chains are detected on the first model); one file
+  works as before (Issue #60).
+
 ## v1.2.0
 
 - Documentation: Added the logo and the Zenodo DOI to the README (Issues #52, #40).

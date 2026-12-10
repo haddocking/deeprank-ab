@@ -95,7 +95,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/data -v deeprank-ab-weight
   test.pdb --heavy_chain_id H --light_chain_id L --antigen_chain_id A
 ```
 
-Your results will be at `<pdb_stem>-deeprank_ab_pred_<...>/`.
+Your results will be at `<pdb_stem>-deeprank_ab_pred_<...>/`, named after the first PDB file.
 
 ### GPU
 
@@ -123,7 +123,7 @@ an arm64 build would hit "exec format error" on them regardless of host.
 ## Usage
 
 ```bash
-deeprank-ab-predict <pdb_file>
+deeprank-ab-predict <pdb_file> [<pdb_file> ...]
 ```
 
 Example:
@@ -134,13 +134,15 @@ deeprank-ab-predict example/test.pdb
 
 Input requirements:
 
-- PDB file (single model or ensemble supported). Only amino acids are used: waters, ions and
-  ligands are removed from the input. Modified amino acids are kept.
+- One or more PDB files (single model or ensemble supported) of the same complex, with different
+  names. Only amino acids are used: waters, ions and ligands are removed from the input. Modified
+  amino acids are kept. Several models are scored faster in one run than one run each: the ESM-2
+  model is loaded once, and identical sequences are embedded once.
 - Optional chain overrides: `--heavy_chain_id`, `--light_chain_id`, `--antigen_chain_id`
 - Optional `--num_cores`: number of cores to use (default: all the cores the process may run on,
   up to 50). On a cluster, set it to the cores of the job: a job may see all the cores of the node.
 
-If not provided, chains are auto-detected via ANARCI. A chain that holds both the heavy and the
+If not provided, chains are auto-detected via ANARCI on the first model and used for all models. A chain that holds both the heavy and the
 light domain (the two antibody chains merged into one, as in HADDOCK models) is split into heavy
 and light before scoring; to give such a chain yourself, pass it as both `--heavy_chain_id` and
 `--light_chain_id`.
