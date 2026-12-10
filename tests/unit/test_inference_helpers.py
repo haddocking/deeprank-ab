@@ -33,6 +33,7 @@ from deeprank_ab.main import (
     remove_non_amino_acids,
     run_predictions,
     split_hl_chain,
+    split_input_pdb,
     three_to_one,
 )
 
@@ -210,6 +211,28 @@ def test_get_chain_sequence_none_chain_id_returns_empty():
 # ---------------------------------------------------------------------------
 # remove_non_amino_acids
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "remark",
+    [
+        "REMARK     MODEL {n} FROM cluster_{n}_model_1.pdb",  # HADDOCK
+        "REMARK  4      MODEL     {n} FROM T1/cluster_{n}_model_1.pdb",  # CAPRI
+    ],
+)
+def test_split_input_pdb_names_models_from_remarks(tmp_path, remark):
+    lines = []
+    for n in (1, 2):
+        lines += [
+            remark.format(n=n),
+            f"MODEL {n:8d}",
+            "ATOM      1  CA  ALA A   1",
+            "ENDMDL",
+        ]
+    pdb_file = tmp_path / "ensemble.pdb"
+    pdb_file.write_text("\n".join(lines) + "\n")
+    models = split_input_pdb(pdb_file, tmp_path / "models")
+    assert [m.stem for m in models] == ["cluster_1_model_1", "cluster_2_model_1"]
 
 
 def test_remove_non_amino_acids_keeps_amino_acids_and_remarks(tmp_path):
