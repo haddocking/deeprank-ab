@@ -105,6 +105,20 @@ def test_num_cores_below_one_is_rejected(monkeypatch):
         main()
 
 
+def test_command_line_scores_all_input_files(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        "deeprank_ab.main.run_predictions",
+        lambda files, **kw: calls.append((files, kw)),
+    )
+    monkeypatch.setattr(
+        "sys.argv", ["deeprank-ab-predict", "m1.pdb", "m2.pdb", "--heavy_chain_id", "H"]
+    )
+    main()
+    assert calls[0][0] == ["m1.pdb", "m2.pdb"]
+    assert calls[0][1]["heavy_chain_id"] == "H"
+
+
 def test_run_predictions_rejects_input_files_with_the_same_name():
     with pytest.raises(ValueError, match="unique names"):
         run_predictions(["a/model.pdb", "b/model.pdb"])
