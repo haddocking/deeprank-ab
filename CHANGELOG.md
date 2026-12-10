@@ -1,5 +1,7 @@
 ## v1.3.1
 
+- Models without a REMARK name are named after their file (`<file>_model_<n>`) instead of `unknown_model_<n>`,
+  so several files with MODEL records can be scored together (Issue #65).
 - Models of HADDOCK ensembles (`REMARK     MODEL <n> FROM <name>.pdb`) keep their names instead of `unknown_model_<n>` (Issue #63).
 
 ## v1.3.0

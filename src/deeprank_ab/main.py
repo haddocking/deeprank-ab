@@ -418,7 +418,7 @@ def detect_chains_anarci(pdb_file: Path) -> Tuple[str, Optional[str], str]:
 def split_input_pdb(pdb_file: Path, out_dir: Path) -> List[Path]:
     """
     Split ensemble PDB into per-model files using REMARK MODEL names.
-    Falls back to 'unknown_model_N.pdb' if REMARK is missing or unparseable.
+    Falls back to '<file stem>_model_N.pdb' if REMARK is missing or unparseable.
     For a single-model PDB (no MODEL/ENDMDL records), copies it directly.
 
     Example REMARK formats (CAPRI, HADDOCK):
@@ -465,7 +465,7 @@ def split_input_pdb(pdb_file: Path, out_dir: Path) -> List[Path]:
         if not current_lines:
             return
         info = remark_map.get(current_model_idx, {})
-        name = info.get("name") or f"unknown_model_{current_model_idx}"
+        name = info.get("name") or f"{pdb_file.stem}_model_{current_model_idx}"
         remark = info.get("remark")
 
         if not info:
