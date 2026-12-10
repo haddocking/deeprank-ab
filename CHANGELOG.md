@@ -1,5 +1,7 @@
 ## v1.3.1
 
+- Modified amino acids whose chemistry is conserved (MSE, SEC, HSD/HSE/HSP/HID/HIE/HIP, CYX, MLY/M3L/MLZ, HYP) are converted to their parent residue,
+  so they are no longer "X" for ESM-2 and missing from the graph; other non-standard residues (e.g. SEP) are kept and reported with a warning (Issue #67).
 - Models without a REMARK name are named after their file (`<file>_model_<n>`) instead of `unknown_model_<n>`,
   so several files with MODEL records can be scored together (Issue #65).
 - Models of HADDOCK ensembles (`REMARK     MODEL <n> FROM <name>.pdb`) keep their names instead of `unknown_model_<n>` (Issue #63).
