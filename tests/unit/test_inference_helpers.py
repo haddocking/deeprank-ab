@@ -214,13 +214,20 @@ def test_get_chain_sequence_none_chain_id_returns_empty():
 
 
 @pytest.mark.parametrize(
-    "remark",
+    "remark, names",
     [
-        "REMARK     MODEL {n} FROM cluster_{n}_model_1.pdb",  # HADDOCK
-        "REMARK  4      MODEL     {n} FROM T1/cluster_{n}_model_1.pdb",  # CAPRI
+        (  # HADDOCK
+            "REMARK     MODEL {n} FROM cluster_{n}_model_1.pdb",
+            ["cluster_1_model_1", "cluster_2_model_1"],
+        ),
+        (  # CAPRI
+            "REMARK  4      MODEL     {n} FROM T1/cluster_{n}_model_1.pdb",
+            ["cluster_1_model_1", "cluster_2_model_1"],
+        ),
+        ("", ["ensemble_model_1", "ensemble_model_2"]),  # no REMARK: file stem
     ],
 )
-def test_split_input_pdb_names_models_from_remarks(tmp_path, remark):
+def test_split_input_pdb_names_models_from_remarks(tmp_path, remark, names):
     lines = []
     for n in (1, 2):
         lines += [
@@ -232,7 +239,7 @@ def test_split_input_pdb_names_models_from_remarks(tmp_path, remark):
     pdb_file = tmp_path / "ensemble.pdb"
     pdb_file.write_text("\n".join(lines) + "\n")
     models = split_input_pdb(pdb_file, tmp_path / "models")
-    assert [m.stem for m in models] == ["cluster_1_model_1", "cluster_2_model_1"]
+    assert [m.stem for m in models] == names
 
 
 def test_remove_non_amino_acids_keeps_amino_acids_and_remarks(tmp_path):
