@@ -280,7 +280,9 @@ def check_vdw_clashes(
 # ===============================================================
 # CHAIN AUTO-DETECTION
 # ===============================================================
-@functools.lru_cache(maxsize=None)  # detection and split_hl_chain ask for the same chain
+@functools.lru_cache(
+    maxsize=None
+)  # detection and split_hl_chain ask for the same chain
 def anarci_domains(seq: str) -> List[Tuple[str, int]]:
     """Antibody variable domains found by ANARCI in seq, in sequence order, as
     (chain type H/K/L, index of the first residue of the domain in seq)."""
@@ -1607,4 +1609,3 @@ def run_predictions(
 
 if __name__ == "__main__":
     main()
-

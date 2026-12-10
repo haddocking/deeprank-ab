@@ -41,7 +41,10 @@ from deeprank_ab.main import (
 # _norm_chain
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("raw", ["-", "none", "None", "null", "NULL", "na", "", "  ", None])
+
+@pytest.mark.parametrize(
+    "raw", ["-", "none", "None", "null", "NULL", "na", "", "  ", None]
+)
 def test_norm_chain_missing_values(raw):
     assert _norm_chain(raw) is None
 
@@ -54,6 +57,7 @@ def test_norm_chain_passthrough(raw, expected):
 # ---------------------------------------------------------------------------
 # _free_chain_id
 # ---------------------------------------------------------------------------
+
 
 def test_free_chain_id_skips_occupied_and_b():
     occupied = {"A", "B", "C"}
@@ -77,6 +81,7 @@ def test_free_chain_id_raises_when_exhausted():
 # clamp_cores
 # ---------------------------------------------------------------------------
 
+
 def test_clamp_cores_respects_available_cores(monkeypatch):
     monkeypatch.setattr("deeprank_ab.main.available_cores", lambda: 4)
     assert clamp_cores(requested=100, task_count=100) == 4
@@ -93,7 +98,9 @@ def test_clamp_cores_never_below_one(monkeypatch):
 
 
 def test_num_cores_below_one_is_rejected(monkeypatch):
-    monkeypatch.setattr("sys.argv", ["deeprank-ab-predict", "model.pdb", "--num_cores", "0"])
+    monkeypatch.setattr(
+        "sys.argv", ["deeprank-ab-predict", "model.pdb", "--num_cores", "0"]
+    )
     with pytest.raises(SystemExit):
         main()
 
@@ -124,7 +131,9 @@ def test_fetch_weights_defaults_to_the_torch_hub_cache(tmp_path, monkeypatch):
         "deeprank_ab.main.download_weights", lambda url, dest: downloaded.append(dest)
     )
     checksums = iter(EXPECTED_CHECKSUMS)
-    monkeypatch.setattr("deeprank_ab.main.calculate_checksum", lambda path: next(checksums))
+    monkeypatch.setattr(
+        "deeprank_ab.main.calculate_checksum", lambda path: next(checksums)
+    )
 
     assert fetch_weights() == str(tmp_path / "checkpoints" / "esm2_t33_650M_UR50D.pt")
     assert [Path(d).parent for d in downloaded] == [tmp_path / "checkpoints"] * 2
@@ -132,7 +141,9 @@ def test_fetch_weights_defaults_to_the_torch_hub_cache(tmp_path, monkeypatch):
 
 def test_available_cores_uses_cores_given_to_the_job(monkeypatch):
     # e.g. taskset -c 0,1 on a 96-core node
-    monkeypatch.setattr("deeprank_ab.main.os.sched_getaffinity", lambda pid: {0, 1}, raising=False)
+    monkeypatch.setattr(
+        "deeprank_ab.main.os.sched_getaffinity", lambda pid: {0, 1}, raising=False
+    )
     monkeypatch.setattr("deeprank_ab.main.os.cpu_count", lambda: 96)
     assert available_cores() == 2
 
@@ -140,6 +151,7 @@ def test_available_cores_uses_cores_given_to_the_job(monkeypatch):
 # ---------------------------------------------------------------------------
 # three_to_one / get_chain_sequence
 # ---------------------------------------------------------------------------
+
 
 def test_three_to_one_known_residues():
     mapping = three_to_one()
@@ -184,6 +196,7 @@ def test_get_chain_sequence_none_chain_id_returns_empty():
 # remove_non_amino_acids
 # ---------------------------------------------------------------------------
 
+
 def test_remove_non_amino_acids_keeps_amino_acids_and_remarks(tmp_path):
     pdb = tmp_path / "model.pdb"
     atom = "{:6s}{:5d}  CA  {} A{:4d}       0.000   0.000   0.000  1.00  0.00           C\n"
@@ -197,12 +210,16 @@ def test_remove_non_amino_acids_keeps_amino_acids_and_remarks(tmp_path):
     remove_non_amino_acids(pdb)
     lines = pdb.read_text().splitlines()
     assert lines[0].startswith("REMARK  4      MODEL     1")
-    assert [l[17:20] for l in lines if l.startswith(("ATOM", "HETATM"))] == ["ALA", "MSE"]
+    assert [l[17:20] for l in lines if l.startswith(("ATOM", "HETATM"))] == [
+        "ALA",
+        "MSE",
+    ]
 
 
 # ---------------------------------------------------------------------------
 # _read_fasta_sequences
 # ---------------------------------------------------------------------------
+
 
 def test_read_fasta_sequences_parses_multi_record(tmp_path):
     fasta = tmp_path / "test.fasta"
@@ -221,11 +238,14 @@ def test_read_fasta_sequences_empty_file(tmp_path):
 # correct_json
 # ---------------------------------------------------------------------------
 
+
 def test_correct_json_strips_pdb_suffix(tmp_path):
     annotations_dir = tmp_path / "annotations"
     annotations_dir.mkdir()
     region_json = annotations_dir / "annotations_cdrs.json"
-    region_json.write_text(json.dumps({"model_001.pdb": {"cdr": [1, 2]}, "model_002.pdb": {}}))
+    region_json.write_text(
+        json.dumps({"model_001.pdb": {"cdr": [1, 2]}, "model_002.pdb": {}})
+    )
 
     result_path = correct_json(tmp_path)
 
@@ -242,6 +262,7 @@ def test_correct_json_missing_file_raises(tmp_path):
 # ---------------------------------------------------------------------------
 # hdf5_to_csv
 # ---------------------------------------------------------------------------
+
 
 def test_hdf5_to_csv_converts_predictions(tmp_path):
     hdf5_path = tmp_path / "predictions.hdf5"
@@ -261,6 +282,7 @@ def test_hdf5_to_csv_converts_predictions(tmp_path):
 # ---------------------------------------------------------------------------
 # parse_output
 # ---------------------------------------------------------------------------
+
 
 def test_parse_output_reports_model_without_prediction_as_na(tmp_path):
     for name in ("model_ok", "model_apart"):
@@ -351,6 +373,7 @@ def test_ca_coords_no_matches_returns_empty_array(tmp_path):
 # flag_low_contacts
 # ---------------------------------------------------------------------------
 
+
 def test_flag_low_contacts_false_when_missing_chain(tmp_path):
     pdb_file = tmp_path / "t.pdb"
     _write_pdb(pdb_file, [("CA", "H", 1, 0.0, 0.0, 0.0)])
@@ -379,9 +402,14 @@ def test_flag_low_contacts_false_when_many_contacts(tmp_path):
 # heavy and light chains merged into one chain (haddock3), #50
 # ---------------------------------------------------------------------------
 
-def test_detect_chains_returns_a_merged_hl_chain_as_heavy_and_light(tmp_path, monkeypatch):
+
+def test_detect_chains_returns_a_merged_hl_chain_as_heavy_and_light(
+    tmp_path, monkeypatch
+):
     pdb_file = tmp_path / "t.pdb"
-    _write_pdb(pdb_file, [("CA", c, i, float(i), 0.0, 0.0) for c in "AB" for i in range(1, 13)])
+    _write_pdb(
+        pdb_file, [("CA", c, i, float(i), 0.0, 0.0) for c in "AB" for i in range(1, 13)]
+    )
     domains = iter([[("H", 0), ("K", 6)], []])  # chain A, then chain B
     monkeypatch.setattr("deeprank_ab.main.anarci_domains", lambda seq: next(domains))
     assert detect_chains_anarci(pdb_file) == ("A", "A", ["B"])
@@ -391,8 +419,11 @@ def test_split_hl_chain_splits_each_model_at_its_light_domain(tmp_path, monkeypa
     # m2 lacks a heavy-chain residue, so its light domain starts one residue earlier
     models = {tmp_path / "m1.pdb": 6, tmp_path / "m2.pdb": 5}
     for m, n in models.items():
-        _write_pdb(m, [("CA", "A", i, float(i), 0.0, 0.0) for i in range(1, n + 1)]
-                   + [("CA", "B", 1, 0.0, 9.0, 0.0)])
+        _write_pdb(
+            m,
+            [("CA", "A", i, float(i), 0.0, 0.0) for i in range(1, n + 1)]
+            + [("CA", "B", 1, 0.0, 9.0, 0.0)],
+        )
     monkeypatch.setattr(
         "deeprank_ab.main.anarci_domains", lambda seq: [("H", 0), ("K", len(seq) - 2)]
     )
