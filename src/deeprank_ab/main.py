@@ -421,8 +421,9 @@ def split_input_pdb(pdb_file: Path, out_dir: Path) -> List[Path]:
     Falls back to 'unknown_model_N.pdb' if REMARK is missing or unparseable.
     For a single-model PDB (no MODEL/ENDMDL records), copies it directly.
 
-    Example REMARK format:
+    Example REMARK formats (CAPRI, HADDOCK):
         REMARK  4      MODEL     9 FROM Target331/27c9d79c22ae46bc3cbc4f26648487a6.pdb
+        REMARK     MODEL 1 FROM cluster_1_model_1.pdb
     """
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -443,7 +444,7 @@ def split_input_pdb(pdb_file: Path, out_dir: Path) -> List[Path]:
             if line.startswith("REMARK") and "MODEL" in line and "FROM" in line:
                 parts = line.split()
                 try:
-                    model_idx = int(parts[3])
+                    model_idx = int(parts[parts.index("MODEL") + 1])
                     name = parts[-1].split("/")[-1].replace(".pdb", "")
                     if not name:
                         raise ValueError("empty name")
