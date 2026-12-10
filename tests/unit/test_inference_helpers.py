@@ -22,6 +22,7 @@ from deeprank_ab.main import (
     available_cores,
     ca_coords,
     clamp_cores,
+    convert_modified_residues,
     correct_json,
     detect_chains_anarci,
     fetch_weights,
@@ -240,6 +241,37 @@ def test_split_input_pdb_names_models_from_remarks(tmp_path, remark, names):
     pdb_file.write_text("\n".join(lines) + "\n")
     models = split_input_pdb(pdb_file, tmp_path / "models")
     assert [m.stem for m in models] == names
+
+
+def test_convert_modified_residues_to_their_parent(tmp_path):
+    atoms = {
+        "MSE": ("N", "CA", "C", "O", "CB", "CG", "SE", "CE"),
+        "HYP": ("N", "CA", "C", "O", "CB", "CG", "CD", "OD1"),
+        "SEP": ("N", "CA", "C", "O", "CB", "OG", "P"),
+    }
+    lines = ["REMARK     MODEL 1 FROM m1.pdb\n"]
+    for resid, (resname, names) in enumerate(atoms.items(), start=1):
+        for name in names:
+            element = "SE" if name == "SE" else name[0]
+            lines.append(
+                f"HETATM{len(lines):5d} {name:<4} {resname} A{resid:4d}    "
+                f"{0.0:8.3f}{0.0:8.3f}{0.0:8.3f}  1.00  0.00          {element:>2}\n"
+            )
+    pdb_file = tmp_path / "m1.pdb"
+    pdb_file.write_text("".join(lines))
+
+    convert_modified_residues(pdb_file)
+
+    text = pdb_file.read_text()
+    assert text.startswith("REMARK     MODEL 1 FROM m1.pdb")
+    residues = list(PDBParser(QUIET=True).get_structure("m", pdb_file).get_residues())
+    assert [(r.id[0], r.get_resname()) for r in residues] == [
+        (" ", "MET"),
+        (" ", "PRO"),
+        ("H_SEP", "SEP"),
+    ]
+    assert "SD" in residues[0] and "SE" not in residues[0]
+    assert "OD1" not in residues[1]
 
 
 def test_remove_non_amino_acids_keeps_amino_acids_and_remarks(tmp_path):

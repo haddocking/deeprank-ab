@@ -19,6 +19,7 @@ import logging
 import os
 import shutil
 import tempfile
+from collections import Counter
 from pathlib import Path
 from typing import List, Optional, Tuple, Dict
 
@@ -555,6 +556,77 @@ def remove_non_amino_acids(pdb_file: Path) -> None:
         f"Removed {len(removed)} non-amino-acid residue(s) (waters, ions, "
         f"ligands) from {pdb_file.name}"
     )
+
+
+# Modified amino acids converted to their parent residue, only those whose chemistry
+# is conserved: {name: (parent, {atom: parent atom})}. Same table as deeprank-gnn-esm.
+# Others (e.g. the phosphorylated SEP, TPO, PTR) are kept: they are "X" for ESM-2 and,
+# as HETATM, left out of the graph.
+MODIFIED_TO_PARENT = {
+    "MSE": ("MET", {"SE": "SD"}),
+    "SEC": ("CYS", {"SE": "SG"}),
+    **{name: ("HIS", {}) for name in ("HSD", "HSE", "HSP", "HID", "HIE", "HIP")},
+    "CYX": ("CYS", {}),
+    **{name: ("LYS", {}) for name in ("MLY", "M3L", "MLZ")},
+    "HYP": ("PRO", {}),
+}
+
+# Heavy atoms of the parent residues; other heavy atoms of a converted residue
+# (e.g. the methyl groups of MLY) are dropped
+PARENT_HEAVY_ATOMS = {
+    "MET": {"N", "CA", "C", "O", "OXT", "CB", "CG", "SD", "CE"},
+    "CYS": {"N", "CA", "C", "O", "OXT", "CB", "SG"},
+    "HIS": {"N", "CA", "C", "O", "OXT", "CB", "CG", "ND1", "CD2", "CE1", "NE2"},
+    "LYS": {"N", "CA", "C", "O", "OXT", "CB", "CG", "CD", "CE", "NZ"},
+    "PRO": {"N", "CA", "C", "O", "OXT", "CB", "CG", "CD"},
+}
+
+
+def convert_modified_residues(pdb_file: Path) -> None:
+    """
+    Convert the modified amino acids of MODIFIED_TO_PARENT in a model PDB to their
+    parent residue, in place, written as ATOM, so that the ESM-2 sequences and the
+    graph use the parent residue. REMARK lines are kept.
+    """
+    structure = PDBParser(QUIET=True).get_structure("model", pdb_file)
+    converted = Counter()
+    not_standard = Counter()
+    for residue in list(structure.get_residues()):
+        name = residue.get_resname()
+        if name not in MODIFIED_TO_PARENT:
+            if name not in three_to_one():
+                not_standard[name] += 1
+            continue
+        parent, renamed = MODIFIED_TO_PARENT[name]
+        for atom in list(residue):
+            atom_name = renamed.get(atom.get_id(), atom.get_id())
+            if atom.element != "H" and atom_name not in PARENT_HEAVY_ATOMS[parent]:
+                residue.detach_child(atom.get_id())
+            elif atom_name != atom.get_id():
+                residue.detach_child(atom.get_id())
+                atom.id = atom.name = atom_name
+                atom.fullname = f" {atom_name:<3}"
+                atom.element = atom_name[0]
+                residue.add(atom)
+        residue.resname = parent
+        residue.id = (" ", residue.id[1], residue.id[2])
+        converted[f"{name}->{parent}"] += 1
+
+    if converted:
+        _save_keeping_remarks(structure, pdb_file)
+        log.info(
+            f"Converted modified amino acid(s) to their parent residue in "
+            f"{pdb_file.name}: {_counts(converted)}"
+        )
+    if not_standard:
+        log.warning(
+            f"Kept non-standard amino acid(s) {_counts(not_standard)} in "
+            f"{pdb_file.name}: they are X for ESM-2 and left out of the graph"
+        )
+
+
+def _counts(counter: Counter) -> str:
+    return ", ".join(f"{name} ({n})" for name, n in sorted(counter.items()))
 
 
 def three_to_one() -> dict:
@@ -1402,6 +1474,7 @@ def run_predictions(
 
     for pdb in pdb_models:
         remove_non_amino_acids(pdb)
+        convert_modified_residues(pdb)
 
     # ============================================================
     # 3. Detect heavy / light / antigen chains
