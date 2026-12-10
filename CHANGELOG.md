@@ -1,3 +1,7 @@
+## v1.3.1
+
+- Models of HADDOCK ensembles (`REMARK     MODEL <n> FROM <name>.pdb`) keep their names instead of `unknown_model_<n>` (Issue #63).
+
 ## v1.3.0
 
 - `deeprank-ab-predict` accepts several PDB files of the same complex and scores them in one run (the chains are detected on the first model); one file
