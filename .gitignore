@@ -25,3 +25,6 @@ htmlcov/
 .copilot/
 .github/copilot-workspace/
 /uv.lock
+
+# graphify knowledge-graph build artifacts (local)
+graphify-out/
