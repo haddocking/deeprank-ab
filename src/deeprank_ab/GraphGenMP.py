@@ -34,6 +34,7 @@ class GraphHDF5(object):
         use_tqdm=True,
         tmpdir="./",
         limit=None,
+        batch_size=500,
         biopython=False,
         use_regions=True,
         region_json=None,
@@ -129,12 +130,10 @@ class GraphHDF5(object):
             if not os.path.isdir(tmpdir):
                 os.mkdir(tmpdir)
 
-            chunksize = max(1, len(pdbs) // (nproc * 8))
             ctx = mp.get_context("spawn")
 
             print(f"running in parallel with {nproc} processes")
 
-            pool = ctx.Pool(nproc)
             part = partial(
                 self._pickle_one_graph,
                 ref=ref,
@@ -145,24 +144,25 @@ class GraphHDF5(object):
                 embedding_path=self.embedding_path,
             )
 
-            # FIXED: Replace blocking pool.map with streaming imap_unordered + safe cleanup
+            # Generate graphs and merge them into the HDF5 one batch at a time,
+            # so at most `batch_size` pickles exist on disk at once. Peak disk is
+            # then bounded instead of growing with the number of models, which
+            # otherwise exhausts the filesystem on large ensembles (issue #71).
+            step = batch_size if batch_size and batch_size > 0 else len(pdbs)
+            pool = ctx.Pool(nproc)
             try:
-                for _ in pool.imap_unordered(part, pdbs, chunksize=chunksize):
-                    pass
+                for start in range(0, len(pdbs), step):
+                    batch = pdbs[start : start + step]
+                    chunksize = max(1, len(batch) // (nproc * 8))
+                    for _ in pool.imap_unordered(part, batch, chunksize=chunksize):
+                        pass
+                    # merge this batch's pickles and delete them before the next
+                    # batch is generated; the first batch truncates the file,
+                    # later batches append to it.
+                    self._merge_pickles(outfile, tmpdir, "w" if start == 0 else "a")
             finally:
                 pool.close()
                 pool.join()
-
-            # merge pickled graphs into the HDF5 file
-            with h5py.File(outfile, "w") as f5:
-                for fn in glob.glob(os.path.join(tmpdir, "*.pkl")):
-                    with open(fn, "rb") as f:
-                        g = pickle.load(f)
-                    try:
-                        g.nx2h5(f5)
-                    except Exception as e:
-                        print(f"error storing graph {fn}: {e}")
-                    os.remove(fn)
 
         # --- clean up temporary files ---
         for ext in ("*.izone", "*.lzone", "*.refpairs"):
@@ -182,6 +182,21 @@ class GraphHDF5(object):
                 print(
                     f"warning: embedding step failed; graphs are ready: {e}", flush=True
                 )
+
+    @staticmethod
+    def _merge_pickles(outfile, tmpdir, mode):
+        """Merge the graph pickles currently in tmpdir into the HDF5, then
+        delete them. `mode` is "w" to truncate the file (first batch) or "a"
+        to append to it (later batches)."""
+        with h5py.File(outfile, mode) as f5:
+            for fn in glob.glob(os.path.join(tmpdir, "*.pkl")):
+                with open(fn, "rb") as f:
+                    g = pickle.load(f)
+                try:
+                    g.nx2h5(f5)
+                except Exception as e:
+                    print(f"error storing graph {fn}: {e}")
+                os.remove(fn)
 
     def get_all_graphs(
         self,
