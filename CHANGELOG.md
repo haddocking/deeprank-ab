@@ -1,3 +1,9 @@
+## v1.3.2
+
+- Graph generation is done in batches so at most `batch_size` (default 500) model graph pickles sit on disk at
+  once; peak disk no longer grows with the number of models, which exhausted the filesystem on large ensembles
+  (`No space left on device`). Predicted DockQ values are unchanged (Issue #71).
+
 ## v1.3.1
 
 - Modified amino acids whose chemistry is conserved (MSE, SEC, HSD/HSE/HSP/HID/HIE/HIP, CYX, MLY/M3L/MLZ, HYP) are converted to their parent residue,
