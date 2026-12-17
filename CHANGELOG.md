@@ -1,3 +1,9 @@
+## v1.3.3
+
+- Cap `torch` below 2.16: torch 2.16 removed `torch.jit.script`, which `torch-geometric` still calls at import, so
+  importing the package failed with `AttributeError: module 'torch.jit' has no attribute 'script'`. The cap will be
+  lifted once a `torch-geometric` release supports torch 2.16 (haddock3 #1847).
+
 ## v1.3.2
 
 - Graph generation is done in batches so at most `batch_size` (default 500) model graph pickles sit on disk at
